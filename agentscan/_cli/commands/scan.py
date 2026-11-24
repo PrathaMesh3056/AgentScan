@@ -27,6 +27,7 @@ from agentscan._cli._shared import (
     _format_ssp_class,
     app,
     console,
+    validate_report_output,
     write_report,
 )
 from agentscan.core.context import ScanContext, active_context, begin_scan_context
@@ -321,6 +322,10 @@ def scan(  # noqa: PLR0913
         llm_log = Path(cfg["llm_log"])
     # Selecting the AI attacker does not enable EXPLOIT mode: active modules need
     # an explicit --exploit (or exploit: true in the profile).
+
+    # Reject unusable report destinations before any scanner work starts.
+    if output is not None:
+        validate_report_output(output)
 
     # Enable recording if the user wants to see or save the full exchange (target
     # traffic and/or LLM attacker/judge calls).
