@@ -176,8 +176,13 @@ def write_report(report: Any, output_path: Path) -> None:
     elif ext == ".pdf":
         from agentscan.reporting.pdf_report import render_pdf_report
 
-        with _temporary_output_file(output_path) as temp_path:
-            render_pdf_report(report, temp_path)
+        try:
+            with _temporary_output_file(output_path) as temp_path:
+                render_pdf_report(report, temp_path)
+        except RuntimeError as exc:
+            raise typer.BadParameter(
+                f"PDF report could not be written to '{output_path}': {exc}"
+            ) from None
     elif ext == ".sarif":
         from agentscan.reporting.sarif_report import to_sarif
 
