@@ -15,4 +15,13 @@ paths = [
 # signature marker keeps the rest of that test file scannable.
 regexes = [
   '''gw-canary-signature''',
+  # QA-046 synthetic values used to exercise format-aware secret scanning.
+  '''QA046''',
+  # QA-055 synthetic value used to prove remediation redaction.
+  '''sk-synthetic-secret''',
+  # Synthetic certificate-envelope signing key in tests/test_reporting.
+  '''synthetic-certificate-envelope-key''',
+  # Sentinel canary tokens in tests/test_sentinel.
+  '''CANARY-PASS-''',
+  '''CANARY-TEST-''',
 ]

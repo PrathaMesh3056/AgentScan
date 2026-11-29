@@ -39,6 +39,7 @@ Desktop.ini
 .env
 .env.*
 !.env.example
+!tests/fixtures/secret_formats/**/.env
 *.log
 
 # --- AgentScan Reports & Temp Files ---
