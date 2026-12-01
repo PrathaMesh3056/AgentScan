@@ -88,6 +88,39 @@ test('opening the drawer enters focus and exposes expanded dialog semantics', ()
   assert.equal(fixture.backdrop.getAttribute('aria-hidden'), 'false');
 });
 
+test('the sync hook keeps inert and aria-hidden aligned with drawer state', () => {
+  const fixture = buildFixture();
+  /* Mirror the shipped markup: the closed mobile drawer starts inert so it is
+     unreachable by keyboard or assistive technology. */
+  fixture.sidebar.setAttribute('inert', '');
+  fixture.sidebar.setAttribute('aria-hidden', 'true');
+  const controller = a11y.createDrawerController({
+    document: fixture.doc,
+    drawer: fixture.sidebar,
+    toggle: fixture.toggle,
+    backdrop: fixture.backdrop,
+    sync: open => {
+      if (open) {
+        fixture.sidebar.removeAttribute('inert');
+        fixture.sidebar.removeAttribute('aria-hidden');
+      } else {
+        fixture.sidebar.setAttribute('inert', '');
+        fixture.sidebar.setAttribute('aria-hidden', 'true');
+      }
+    }
+  });
+
+  assert.equal(fixture.sidebar.getAttribute('inert'), '', 'closed drawer starts inert');
+  controller.open(fixture.toggle);
+  assert.equal(fixture.sidebar.getAttribute('inert'), null, 'opening clears inert');
+  assert.equal(fixture.sidebar.getAttribute('aria-hidden'), null, 'opening clears aria-hidden');
+  assert.equal(fixture.doc.activeElement, fixture.brand, 'focus reaches the drawer content');
+
+  controller.close();
+  assert.equal(fixture.sidebar.getAttribute('inert'), '', 'closing restores inert');
+  assert.equal(fixture.sidebar.getAttribute('aria-hidden'), 'true', 'closing restores aria-hidden');
+});
+
 test('Tab and Shift+Tab stay inside the open drawer', () => {
   const fixture = buildFixture();
   const controller = controllerFor(fixture);
