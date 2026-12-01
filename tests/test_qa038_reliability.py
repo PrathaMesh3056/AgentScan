@@ -283,7 +283,12 @@ def test_cancel_after_completion_keeps_terminal_status() -> None:
     response = client.post("/api/scan/cancel")
 
     assert response.status_code == 200
-    assert response.json() == {"status": "completed", "cancelled": False}
+    body = response.json()
+    # The cancel endpoint returns the full scan snapshot; the terminal status
+    # and the evidence it carries must survive unchanged.
+    assert body["status"] == "completed"
+    assert body["cancelled"] is False
+    assert body["score"] == 91
     assert state.scan_status["status"] == "completed"
 
 
@@ -318,7 +323,10 @@ async def test_cancel_running_scan_still_cancels_and_publishes() -> None:
     with patch.object(event_bus, "publish", publish):
         response = await api_scan_cancel()
 
-    assert json.loads(response.body) == {"status": "cancelled", "cancelled": True}
+    body = json.loads(response.body)
+    assert body["status"] == "cancelled"
+    assert body["cancelled"] is True
+    assert body["current_module"] == "Cancelled by operator"
     assert state.scan_status["status"] == "cancelled"
     publish.assert_awaited_once()
     with pytest.raises(asyncio.CancelledError):
@@ -339,5 +347,8 @@ async def test_cancel_with_finished_task_keeps_terminal_status() -> None:
 
     response = await api_scan_cancel()
 
-    assert json.loads(response.body) == {"status": "failed", "cancelled": False}
+    body = json.loads(response.body)
+    assert body["status"] == "failed"
+    assert body["cancelled"] is False
+    assert body["error_code"] == "TARGET_ERROR"
     assert state.scan_status["status"] == "failed"
