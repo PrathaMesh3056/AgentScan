@@ -532,7 +532,7 @@ def scan(  # noqa: PLR0913
     except ValueError:
         choices = ", ".join(item.value for item in Framework)
         raise typer.BadParameter(
-            f"Field 'framework' in {source_label} must be one of: {choices}."
+            f"framework must be one of: {choices} (field 'framework' in {source_label})."
         ) from None
     try:
         target_obj = Target(

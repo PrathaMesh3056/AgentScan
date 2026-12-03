@@ -96,7 +96,7 @@ def validate_profile_fields(config: dict[str, Any]) -> None:
         if isinstance(value, str) and value.strip().isdigit():
             valid = True
         if not valid:
-            raise typer.BadParameter(f"Profile field '{key}' must be a whole number.")
+            raise typer.BadParameter(f"Profile field '{key}' must be an integer, got {value!r}.")
     for key in sorted(PROFILE_MAPPING_FIELDS & config.keys()):
         if not isinstance(config[key], dict):
             raise typer.BadParameter(f"Profile field '{key}' must be a mapping of settings.")
