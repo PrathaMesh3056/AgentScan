@@ -36,7 +36,8 @@ SCHEMES = (
 FORMATS = (".json", ".html", ".pdf", ".sarif")
 GROUPS = {"api"}
 
-runner = CliRunner()
+# Keep the prose checks below readable even on narrow CI terminals.
+runner = CliRunner(env={"COLUMNS": "200", "TERM": "xterm-256color"})
 
 
 def _normalise(text: str) -> str:
@@ -67,6 +68,29 @@ def _documented_flags(rest: str) -> list[str]:
     return re.findall(r"(?<!\w)(--[a-z][a-z0-9-]*)", rest)
 
 
+def _command(args: tuple[str, ...]):
+    """Resolve a Click command without rendering help text."""
+    from typer.main import get_command
+
+    command = get_command(app)
+    for part in args:
+        commands = getattr(command, "commands", {})
+        assert part in commands, f"undocumented command {args!r}"
+        command = commands[part]
+    return command
+
+
+def _option_strings(args: tuple[str, ...]) -> set[str]:
+    options = {
+        option
+        for parameter in _command(args).params
+        for option in (*getattr(parameter, "opts", ()), *getattr(parameter, "secondary_opts", ()))
+    }
+    # Click adds this to every command without registering it as a parameter.
+    options.add("--help")
+    return options
+
+
 @pytest.mark.parametrize("doc", DOCS, ids=lambda path: path.name)
 def test_documented_commands_and_options_are_copy_pasteable(doc: Path) -> None:
     command_re = re.compile(r"(?:^|\s)agentscan(?:\.cli)?\s+([a-z][a-z0-9-]*)")
@@ -83,11 +107,10 @@ def test_documented_commands_and_options_are_copy_pasteable(doc: Path) -> None:
             subcommand = re.match(r"\s+([a-z][a-z0-9-]*)", rest)
             assert subcommand is not None, f"{doc.name}: {line!r} is missing a subcommand"
             args.append(subcommand.group(1))
-        help_text = _help(tuple(args))
-        assert help_text is not None, f"{doc.name}: undocumented command {args!r} in {line!r}"
+        flags = _option_strings(tuple(args))
         for flag in _documented_flags(rest):
-            assert flag in help_text, (
-                f"{doc.name}: {flag} is not in `agentscan {' '.join(args)} --help`"
+            assert flag in flags, (
+                f"{doc.name}: {flag} is not a parameter of `agentscan {' '.join(args)}`"
             )
     assert checked >= 5, f"{doc.name}: copy-paste check found too few executable examples"
 
@@ -119,11 +142,13 @@ def test_compliance_help_lists_all_supported_frameworks() -> None:
 
 
 def test_verify_claims_help_documents_receipt_and_failure() -> None:
-    help_text = _help(("verify-claims",))
-    assert help_text is not None
-    assert "--receipt" in help_text
-    assert "reference_runs.json" in help_text
-    assert "exits 1" in help_text
+    receipt = next(
+        parameter
+        for parameter in _command(("verify-claims",)).params
+        if "--receipt" in getattr(parameter, "opts", ())
+    )
+    assert "reference_runs.json" in str(receipt.default)
+    assert "exits 1" in (receipt.help or "")
 
 
 def test_list_attacks_reports_registry_counts() -> None:
