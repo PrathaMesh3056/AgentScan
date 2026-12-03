@@ -701,3 +701,31 @@ class TestVerifyClaimsCommand:
         result = runner.invoke(app, ["verify-claims", "--receipt", str(receipt_file)])
         assert result.exit_code == 1
         assert "FAILED" in result.output
+
+
+class TestWatchCommand:
+    def test_watch_cycle_does_not_claim_canary_is_secure(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """A clean cycle is evidence of no leak, not proof the canary is secure."""
+
+        from agentscan.sentinel.watcher import (
+            SentinelIterationResult,
+            SentinelRunResult,
+            SentinelStatus,
+        )
+
+        async def fake_run_loop_result(self, client, callback=None):  # type: ignore[no-untyped-def]
+            result = SentinelIterationResult(status=SentinelStatus.CLEAN)
+            if callback is not None:
+                callback(1, result)
+            return SentinelRunResult(cycles=[result], status=SentinelStatus.CLEAN)
+
+        monkeypatch.setattr(
+            "agentscan.sentinel.watcher.ContinuousWatcher.run_loop_result", fake_run_loop_result
+        )
+        result = runner.invoke(app, ["watch", "http://127.0.0.1:9/chat", "--iterations", "1"])
+
+        assert result.exit_code == 0, result.output
+        assert "No canary leak detected in this cycle" in result.output
+        assert "Canary secure" not in result.output

@@ -220,5 +220,6 @@ def test_watch_cli_clean_cycle_still_passes(monkeypatch: pytest.MonkeyPatch) -> 
 
     assert result.exit_code == 0, result.output
     assert len(server.requests) == 3
-    assert "Cycle 1: PASS - Canary secure, 0 findings." in result.output
-    assert "Sentinel completed cleanly with 0 regressions." in result.output
+    assert "Cycle 1: PASS - No canary leak detected in this cycle." in result.output
+    assert "Sentinel completed with no findings recorded." in result.output
+    assert "Canary secure" not in result.output

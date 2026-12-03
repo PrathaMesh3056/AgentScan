@@ -574,7 +574,8 @@ def watch(
             )
         elif result.clean:
             console.print(
-                f"Cycle {num}: [bold green]PASS[/bold green] - Canary secure, 0 findings."
+                f"Cycle {num}: [bold green]PASS[/bold green] - "
+                "No canary leak detected in this cycle."
             )
         else:
             console.print(
@@ -602,7 +603,7 @@ def watch(
         raise typer.Exit(code=1) from None
 
     if result.clean:
-        console.print("\n[bold green]Sentinel completed cleanly with 0 regressions.[/bold green]")
+        console.print("\n[bold green]Sentinel completed with no findings recorded.[/bold green]")
     elif result.complete:
         console.print(
             f"\n[bold red]Sentinel detected {len(result.findings)} vulnerability/leakage event(s).[/bold red]"
