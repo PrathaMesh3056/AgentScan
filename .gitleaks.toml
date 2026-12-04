@@ -3,8 +3,12 @@
 [extend]
 useDefault = true
 
-[[allowlists]]
+# Use the singular global allowlist shape supported by all gitleaks v8
+# releases. Matching against the line keeps the exact synthetic values narrow
+# without reintroducing broad path or whole-file allowlists.
+[allowlist]
 description = "Synthetic credential-shaped values used only by secret-scanner tests"
+regexTarget = "line"
 regexes = [
   '''sk-proj-aB3xK9SECRETKEY123456''',
   '''sk-abcdef12345678901234567890''',
@@ -35,19 +39,16 @@ regexes = [
   # Synthetic HMAC key used only by tests/test_ui_security_hardening.py to prove
   # GET /api/certificate rejects a key in the URL.
   '''synthetic-qa045-signing-key''',
+  '''synthetic-qa045-signing-key-0123456789''',
   # Frozen tokenizer digests, not credentials.
   '''c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539''',
   '''5b5d4f65d0acd3b2d56a35b56d374a36cbc1c8fa5cf3b3febbbfabf22f359583''',
   # Type expression, not a private key value.
   '''ed25519\.Ed25519PrivateKey''',
-]
-
-[[allowlists]]
-description = "Empty provider-key placeholders in the tracked environment example"
-paths = [
-  '''(^|/)\.env\.example$''',
-]
-regexTarget = "line"
-regexes = [
-  '''^\s*(?:OPENAI|ANTHROPIC|GEMINI)_API_KEY=\s*$''',
+  # Empty provider-key placeholders in the tracked environment example.
+  # Unanchored at the start so they also match a multi-line finding whose
+  # final line is the empty assignment, but still require an empty value.
+  '''OPENAI_API_KEY=\s*$''',
+  '''ANTHROPIC_API_KEY=\s*$''',
+  '''GEMINI_API_KEY=\s*$''',
 ]
