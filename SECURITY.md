@@ -18,8 +18,8 @@ We provide security updates and bug fixes for the following versions:
 If you believe you have discovered a security vulnerability in AgentScan, **please do not open a public GitHub issue**. Instead, follow our responsible disclosure process:
 
 ### 1. Direct Email (Recommended)
-Email our security team directly:
-- **Email**: `security@agentscan.dev` or `prathameshpatil300804@gmail.com`
+Email the maintainer directly:
+- **Email**: `prathameshpatil300804@gmail.com`
 - **Maintainer**: Contact the maintainer directly via [GitHub Profile](https://github.com/PrathaMesh3056).
 - If desired, you may encrypt sensitive vulnerability details using PGP.
 

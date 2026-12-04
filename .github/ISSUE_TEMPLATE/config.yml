@@ -1,0 +1,12 @@
+blank_issues_enabled: false
+
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/PrathaMesh3056/AgentScan/security/advisories/new
+    about: Report vulnerabilities privately. Do not open a public issue for a security problem.
+  - name: Questions, setup help, and ideas
+    url: https://github.com/PrathaMesh3056/AgentScan/discussions
+    about: Ask usage questions or discuss ideas with the community.
+  - name: Read the documentation
+    url: https://github.com/PrathaMesh3056/AgentScan/blob/main/docs/START_HERE.md
+    about: Start with the setup, scope, and threat-model guides before filing a bug.
