@@ -1,0 +1,8 @@
+# Default owner for the repository. Keep review routing explicit for the
+# security-sensitive surfaces even though the default rule already matches.
+* @PrathaMesh3056
+
+/.github/ @PrathaMesh3056
+/agentscan/action/ @PrathaMesh3056
+/agentscan/core/ @PrathaMesh3056
+/docs/RUNTIME_GATEWAY.md @PrathaMesh3056

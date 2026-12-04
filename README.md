@@ -11,6 +11,8 @@
 
 AgentScan is an open-source security scanner for prompt injection, jailbreaks, tool misuse, and other risks in LLM applications and AI agents.
 
+[![CI](https://github.com/PrathaMesh3056/AgentScan/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/PrathaMesh3056/AgentScan/actions/workflows/ci.yml) [![CodeQL](https://github.com/PrathaMesh3056/AgentScan/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/PrathaMesh3056/AgentScan/actions/workflows/codeql.yml) [![Docs](https://img.shields.io/badge/Docs-Start%20here-0B7285)](docs/START_HERE.md)
+
 [![Status: Experimental](https://img.shields.io/badge/Status-Experimental-9A6700)](ROADMAP.md) [![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)](pyproject.toml) [![Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-176E46)](LICENSE)
 
 [Get started](#quick-start) · [Watch the video](#product-video) · [Explore the dashboard](#inside-the-dashboard) · [Read the docs](#documentation)
