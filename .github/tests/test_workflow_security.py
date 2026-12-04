@@ -200,7 +200,11 @@ def test_gitleaks_scans_full_history_without_broad_allowlists():
     assert scan["uses"].startswith("gitleaks/gitleaks-action@")
 
     config = tomllib.loads((ROOT / ".gitleaks.toml").read_text(encoding="utf-8"))
-    allowlists = config["allowlists"]
+    # gitleaks v8 accepts the singular global [allowlist] and the newer
+    # [[allowlists]] array; validate the narrow intent rather than one shape.
+    allowlists = config.get("allowlists")
+    if allowlists is None:
+        allowlists = [config["allowlist"]] if "allowlist" in config else []
     assert allowlists
     for allowlist in allowlists:
         for path in allowlist.get("paths", []):
