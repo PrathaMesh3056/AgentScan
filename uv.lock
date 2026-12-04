@@ -1,12 +1,12 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = ">=3.12"
 resolution-markers = [
     "python_full_version >= '3.14' and sys_platform == 'win32'",
     "python_full_version >= '3.14' and sys_platform != 'darwin' and sys_platform != 'win32'",
+    "python_full_version >= '3.14' and sys_platform == 'darwin'",
     "python_full_version == '3.13.*' and sys_platform == 'win32'",
     "python_full_version == '3.13.*' and sys_platform != 'darwin' and sys_platform != 'win32'",
-    "python_full_version >= '3.14' and sys_platform == 'darwin'",
     "python_full_version == '3.13.*' and sys_platform == 'darwin'",
     "python_full_version < '3.13' and sys_platform != 'darwin'",
     "python_full_version < '3.13' and sys_platform == 'darwin'",
@@ -200,7 +200,7 @@ dev = [
     { name = "cryptography", specifier = ">=43.0.0" },
     { name = "fakeredis", specifier = ">=2.26" },
     { name = "fastapi", specifier = ">=0.115.0" },
-    { name = "graphifyy", specifier = ">=0.9.69" },
+    { name = "graphifyy", specifier = ">=0.9.70" },
     { name = "mypy", specifier = ">=1.9" },
     { name = "opentelemetry-api", specifier = ">=1.45.1" },
     { name = "opentelemetry-sdk", specifier = ">=1.45.1" },
@@ -1080,7 +1080,7 @@ wheels = [
 
 [[package]]
 name = "graphifyy"
-version = "0.9.69"
+version = "0.9.70"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "networkx" },
@@ -1113,9 +1113,9 @@ dependencies = [
     { name = "tree-sitter-verilog" },
     { name = "tree-sitter-zig" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/af/24/d01ec1320d4d7e31478b40615bc12422ac7456a8670bdbd902f7ae4455aa/graphifyy-0.9.69.tar.gz", hash = "sha256:30434707325766a7bc1b4d9d9607ddfe6dcb534ef3efd4bf5e5aa7a64318cca8", size = 2357197, upload-time = "2026-09-26T13:07:05.506Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/4e/b4/cf49a9bb190d2cad860744d83f9e1af36921b03e28e23096b29652817141/graphifyy-0.9.70.tar.gz", hash = "sha256:4e22d94a8288a52cb3663915f1c1321e15f1503b94d173aab5db906375c229cd", size = 2365628, upload-time = "2026-09-27T18:20:26.177Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/b8/b0/c53532c1bb26d32e676f8ca2af0f71ef328034ac4bc4a7e0758e8cf14727/graphifyy-0.9.69-py3-none-any.whl", hash = "sha256:0d6878847790207a383be9434cb81e276ab7597ab7005eddcd06e06ece3c8d61", size = 1500761, upload-time = "2026-09-26T13:07:03.222Z" },
+    { url = "https://files.pythonhosted.org/packages/4b/7b/a014352968ab607b0589a7bb03676a52b2d45603b065ca1b93e9b5a81b07/graphifyy-0.9.70-py3-none-any.whl", hash = "sha256:6cb0f060b93778552511e8881c92700d7879a0023b89d69936c77cc9b42239da", size = 1504086, upload-time = "2026-09-27T18:20:23.954Z" },
 ]
 
 [[package]]

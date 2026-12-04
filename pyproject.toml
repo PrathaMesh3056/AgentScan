@@ -170,7 +170,7 @@ dev = [
     "opentelemetry-api>=1.45.1",
     "opentelemetry-sdk>=1.45.1",
     "prometheus-client>=0.20.0",
-    "graphifyy>=0.9.69",
+    "graphifyy>=0.9.70",
     "radon>=6.0.1",
 ]
 
