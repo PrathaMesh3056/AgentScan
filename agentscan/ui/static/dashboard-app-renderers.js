@@ -651,10 +651,7 @@
         const secretInput = document.getElementById('cert-secret-key');
         const secret = secretInput ? secretInput.value.trim() : '';
         const payload = { certificate: cert };
-        if (secret) {
-          payload.secret_key = secret;
-          payload.secret = secret;
-        }
+        if (secret) payload.secret_key = secret;
 
         const data = await DashboardSemantics.requestJSON('/api/verify-certificate', {
           method: 'POST',
@@ -684,7 +681,9 @@
         showToast("Verification error: " + err.message);
       } finally {
         // The signing key has been read into the request payload; drop it here so
-        // it cannot be re-read from the DOM or autofilled later.
+        // it cannot be re-read from the DOM or autofilled later. Clear the
+        // certificate workflow explicitly, then sweep any remaining secrets.
+        AgentScanForms.clearSecretFields('certificate');
         DashboardSemantics.clearSecretFields();
       }
     }

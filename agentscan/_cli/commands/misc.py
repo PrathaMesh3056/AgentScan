@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
-import difflib
 import json
 import uuid
 from pathlib import Path
@@ -362,6 +361,7 @@ def fix(
     from rich.syntax import Syntax
 
     from agentscan.remediation.engine import RemediationEngine
+    from agentscan.remediation.patch_text import repo_relative_path, unified_diff
 
     if not target.exists():
         raise typer.BadParameter(f"Fix target does not exist: {target}")
@@ -405,18 +405,15 @@ def fix(
         console.print(
             f"[bold]{i}. [{action.kind.upper()}][/bold] Finding [cyan]{action.finding_id}[/cyan] -> [dim]{action.path}[/dim]"
         )
-        diff_lines = list(
-            difflib.unified_diff(
-                action.before.splitlines(keepends=True),
-                action.after.splitlines(keepends=True),
-                fromfile=f"a/{Path(action.path).name}",
-                tofile=f"b/{Path(action.path).name}",
-            )
+        diff_text = unified_diff(
+            action.before,
+            action.after,
+            repo_relative_path(action.path, plan.root_path),
         )
-        if diff_lines:
+        if diff_text:
             from agentscan.remediation.redaction import redact
 
-            diff_text = redact("".join(diff_lines))
+            diff_text = redact(diff_text)
             console.print(Syntax(diff_text, "diff", theme="monokai", line_numbers=False))
         else:
             console.print("  [dim](New file to be created)[/dim]")
@@ -472,8 +469,9 @@ def fix(
     if output:
         from agentscan.remediation.redaction import redact
 
-        redacted_plan = redact(plan.model_dump(mode="json"))
-        output.write_text(json.dumps(redacted_plan, indent=2), encoding="utf-8")
+        artifact = plan.model_dump(mode="json")
+        artifact["provenance"] = plan.provenance_map()
+        output.write_text(json.dumps(redact(artifact), indent=2) + "\n", encoding="utf-8")
         console.print(f"FixPlan written to [cyan]{output}[/cyan]")
 
 
