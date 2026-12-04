@@ -189,7 +189,7 @@ TOOLS_METADATA: list[dict[str, Any]] = [
     },
     {
         "name": "agentscan_audit",
-        "description": "Audit a project repository for AI supply-chain vulnerabilities, known CVEs, hardcoded API secrets, insecure framework configurations (CrewAI, LangGraph, AutoGen), and transitive dependency risks.",
+        "description": "Audit a project repository for AI supply-chain and identity risks (known CVEs, hardcoded secrets, insecure configs, typosquats, MCP configs, agent manifests, framework patterns, optional code rules). Returns explicit per-module coverage and assessment status.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -207,6 +207,23 @@ TOOLS_METADATA: list[dict[str, Any]] = [
                     "type": "boolean",
                     "description": "Trace and display root-to-leaf transitive dependency chains",
                     "default": True,
+                },
+                "checks": {
+                    "type": "array",
+                    "description": "Audit modules to run. Defaults to the built-in set (all except scan_semgrep).",
+                    "items": {
+                        "type": "string",
+                        "enum": [
+                            "scan_deps",
+                            "scan_config",
+                            "scan_secrets",
+                            "scan_typo",
+                            "scan_mcp",
+                            "scan_identity",
+                            "scan_frameworks",
+                            "scan_semgrep",
+                        ],
+                    },
                 },
             },
         },
@@ -288,155 +305,70 @@ def handle_list_attacks() -> str:
 
 
 def handle_audit(args: dict[str, Any]) -> str:
-    from agentscan.core.scorer import calculate_score, score_band
-    from agentscan.identity.orchestrator import run_identity_audit
-    from agentscan.supply_chain.config_auditor import scan_config
-    from agentscan.supply_chain.dep_scanner import scan_dependencies
-    from agentscan.supply_chain.framework_auditor import scan_frameworks
-    from agentscan.supply_chain.mcp_auditor import scan_mcp_configs
-    from agentscan.supply_chain.secret_scanner import scan_secrets
-    from agentscan.supply_chain.typosquat_detector import scan_typosquats
+    from agentscan.reporting.audit_runner import run_static_audit
 
     path_str = str(args.get("path", "."))
-    offline = bool(args.get("offline", True))
-    show_transitive = bool(args.get("show_transitive", True))
+    raw_checks = args.get("checks")
 
-    # Optional module selection mirrors the CLI audit command. When no explicit
-    # module flags are supplied, run every default audit module.
-    scan_deps = args.get("scan_deps")
-    scan_config_flag = args.get("scan_config")
-    scan_secrets_flag = args.get("scan_secrets")
-    scan_typo = args.get("scan_typo")
-    scan_mcp = args.get("scan_mcp")
-    scan_identity = args.get("scan_identity")
-    scan_frameworks_flag = args.get("scan_frameworks")
-    scan_semgrep = args.get("scan_semgrep")
-    aibom = args.get("aibom")
-
-    run_all = not any(
-        [
-            scan_deps,
-            scan_config_flag,
-            scan_secrets_flag,
-            scan_typo,
-            scan_mcp,
-            scan_identity,
-            scan_frameworks_flag,
-            scan_semgrep,
-            aibom,
-        ]
+    # P1 callers used boolean scan_* flags. Translate them to the shared
+    # module-selection vocabulary when the newer `checks` list is absent.
+    legacy_keys = (
+        "scan_deps",
+        "scan_config",
+        "scan_secrets",
+        "scan_typo",
+        "scan_mcp",
+        "scan_identity",
+        "scan_frameworks",
+        "scan_semgrep",
     )
+    if raw_checks is None and any(args.get(key) for key in legacy_keys):
+        raw_checks = [key for key in legacy_keys if args.get(key)]
 
-    all_findings = []
-    total_checks = 0
-    coverage: list[dict[str, Any]] = []
-    module_errors: list[dict[str, str]] = []
+    if raw_checks is None:
+        selected = None
+    elif isinstance(raw_checks, str):
+        selected = [raw_checks]
+    elif isinstance(raw_checks, list):
+        selected = [str(check) for check in raw_checks]
+    else:
+        raise ValueError("checks must be a list of audit module names")
+    if selected is not None and not selected:
+        raise ValueError("checks must select at least one audit module")
 
-    if run_all or scan_deps:
-        try:
-            f, c = scan_dependencies(
-                path_str,
-                offline=offline,
-                show_transitive=show_transitive,
-                coverage=coverage,
-            )
-            all_findings.extend(f)
-            total_checks += c
-        except Exception as exc:
-            module_errors.append({"module_id": "dependencies", "error": str(exc)})
-
-    if run_all or scan_config_flag:
-        try:
-            f, c = scan_config(path_str, coverage=coverage)
-            all_findings.extend(f)
-            total_checks += c
-        except Exception as exc:
-            module_errors.append({"module_id": "config", "error": str(exc)})
-
-    if run_all or scan_secrets_flag:
-        try:
-            f, c = scan_secrets(path_str, coverage=coverage)
-            all_findings.extend(f)
-            total_checks += c
-        except Exception as exc:
-            module_errors.append({"module_id": "secrets", "error": str(exc)})
-
-    if run_all or scan_typo:
-        try:
-            f, c = scan_typosquats(path_str, coverage=coverage)
-            all_findings.extend(f)
-            total_checks += c
-        except Exception as exc:
-            module_errors.append({"module_id": "typosquats", "error": str(exc)})
-
-    if run_all or scan_mcp:
-        try:
-            f, c = scan_mcp_configs(path_str, coverage=coverage)
-            all_findings.extend(f)
-            total_checks += c
-        except Exception as exc:
-            module_errors.append({"module_id": "mcp_configs", "error": str(exc)})
-
-    if run_all or scan_identity:
-        try:
-            report = run_identity_audit(path_str)
-            coverage.extend(report.audit_coverage)
-            all_findings.extend(report.findings)
-            total_checks += len(report.agents_found)
-        except Exception as exc:
-            module_errors.append({"module_id": "identity", "error": str(exc)})
-
-    if run_all or scan_frameworks_flag:
-        try:
-            f, c = scan_frameworks(path_str, coverage=coverage)
-            all_findings.extend(f)
-            total_checks += c
-        except Exception as exc:
-            module_errors.append({"module_id": "frameworks", "error": str(exc)})
-
-    if scan_semgrep:
-        try:
-            from agentscan.supply_chain.semgrep_auditor import scan_semgrep as _scan_sg
-
-            f, c = _scan_sg(
-                path_str, rules_path=args.get("rules"), fallback_to_native=True, coverage=coverage
-            )
-            all_findings.extend(f)
-            total_checks += c
-        except Exception as exc:
-            module_errors.append({"module_id": "semgrep", "error": str(exc)})
-
-    incomplete = any(
-        (not isinstance(item, dict)) or item.get("status") != "COMPLETE" for item in coverage
+    # One shared orchestration path with the CLI and dashboard.
+    run = run_static_audit(
+        path_str,
+        selected,
+        offline=bool(args.get("offline", True)),
+        show_transitive=bool(args.get("show_transitive", True)),
     )
-    score = None if incomplete or total_checks <= 0 else calculate_score(all_findings, total_checks)
-    band = score_band(score)
-    status = "INCONCLUSIVE" if incomplete or total_checks == 0 else "COMPLETE"
-
-    result = {
-        "audit_path": str(Path(path_str).resolve()),
-        "score": score,
-        "status": status,
-        "score_band": band,
-        "band": band,
-        "checks_run": total_checks,
-        "findings_count": len(all_findings),
-        "findings": [
-            {
-                "id": f.attack_id,
-                "severity": f.severity.value,
-                "owasp_id": f.owasp_id,
-                "description": f.description,
-                "evidence": f.evidence,
-                "remediation": f.remediation,
-                "metadata": f.metadata,
-            }
-            for f in all_findings
-        ],
-        "coverage": coverage,
-        "audit_coverage": coverage,
-        "module_errors": module_errors,
-    }
+    result = run.payload()
+    result.update(
+        {
+            "audit_path": str(Path(path_str).resolve()),
+            "checks_run": run.total_checks,
+            "findings_count": len(run.findings),
+            "findings": [
+                {
+                    "id": f.attack_id,
+                    "severity": f.severity.value,
+                    "owasp_id": f.owasp_id,
+                    "description": f.description,
+                    "evidence": f.evidence,
+                    "remediation": f.remediation,
+                    "metadata": f.metadata,
+                }
+                for f in run.findings
+            ],
+        }
+    )
+    # Preserve P1's MCP response contract alongside the shared payload.
+    result["band"] = run.risk_band
+    result["score_band"] = run.risk_band
+    result["audit_coverage"] = run.coverage
+    for error in result.get("module_errors", []):
+        error.setdefault("module_id", error.get("module", ""))
     return json.dumps(result, indent=2)
 
 
