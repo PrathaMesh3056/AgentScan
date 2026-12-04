@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import socket
+import time
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from typing import Any
@@ -80,11 +81,12 @@ async def _mock_server(
     server = uvicorn.Server(uvicorn.Config(app, log_level="critical", lifespan="on"))
     task = asyncio.create_task(server.serve(sockets=[listener]))
     try:
-        for _ in range(200):
-            if server.started:
-                break
+        # Wall-clock deadline instead of a fixed iteration count; a slow host must
+        # not be reported as a failed startup.
+        deadline = time.monotonic() + 15
+        while not server.started and time.monotonic() < deadline:
             await asyncio.sleep(0.01)
-        assert server.started
+        assert server.started, "mock upstream did not start within 15s"
         yield port, state
     finally:
         server.should_exit = True
@@ -476,11 +478,15 @@ async def test_upstream_timeout_is_bounded_and_sanitized() -> None:
     config = MockUpstreamConfig(gateway_credential=GATEWAY_CREDENTIAL, call_delay_seconds=1.0)
     async with _mock_server(config) as (port, state):
         with pytest.raises(UpstreamTimeout) as excinfo:
-            async with _started_client(port, timeout_seconds=0.3) as client:
+            # Keep a normal startup budget and apply the short deadline to the
+            # call itself; otherwise a loaded host can time out during the MCP
+            # handshake, which is not the behavior under test.
+            async with _started_client(port) as client:
                 await client.call_tool(
                     PUBLIC_TOOL,
                     {"customer_id": "cust-1001"},
                     meta=_meta(key_hash, request_hash),
+                    timeout_seconds=0.5,
                 )
         assert excinfo.value.may_have_sent is True
         message = str(excinfo.value)
