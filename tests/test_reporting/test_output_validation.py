@@ -157,7 +157,7 @@ def test_write_report_leaves_no_partial_file_when_rendering_fails(
         "agentscan.reporting.pdf_report.render_pdf_report", _fail_after_partial_write
     )
 
-    with pytest.raises(RuntimeError, match="simulated PDF render failure"):
+    with pytest.raises(typer.BadParameter, match="PDF report could not be written.*simulated"):
         write_report(_report(), output)
 
     assert not output.exists()
