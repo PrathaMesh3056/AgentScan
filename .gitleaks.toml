@@ -24,4 +24,7 @@ regexes = [
   # Sentinel canary tokens in tests/test_sentinel.
   '''CANARY-PASS-''',
   '''CANARY-TEST-''',
+  # Synthetic HMAC key used only by tests/test_ui_security_hardening.py to prove
+  # GET /api/certificate rejects a key in the URL.
+  '''synthetic-qa045-signing-key''',
 ]
