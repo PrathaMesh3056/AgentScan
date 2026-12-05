@@ -9,6 +9,9 @@ on:
     - cron: '0 3 * * 1'   # weekly Monday 03:00 UTC
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   analyze:
     name: Analyze Python
@@ -30,12 +33,12 @@ jobs:
         persist-credentials: false
 
     - name: Initialize CodeQL
-      uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v3
+      uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4
       with:
         languages: ${{ matrix.language }}
         queries: security-extended,security-and-quality
 
     - name: Perform CodeQL Analysis
-      uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v3
+      uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4
       with:
         category: "/language:${{matrix.language}}"
