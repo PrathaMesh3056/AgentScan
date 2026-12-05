@@ -17,7 +17,7 @@ from loguru import logger
 from pydantic import BaseModel, Field, ValidationError
 
 from agentscan.core.models import Finding, Severity
-from agentscan.guard.path import PathSecurityError
+from agentscan.guard.path import PathSecurityError, canonical_root
 from agentscan.remediation.engine import RemediationEngine
 from agentscan.remediation.models import FixConflictError
 from agentscan.remediation.patch_generator import generate_github_pr_payload, generate_unified_patch
@@ -185,8 +185,9 @@ def receive_alert(
             status_code=400, detail="No valid findings or finding_ids provided in alert."
         )
 
+    repo_path = canonical_root(repo_path)
     requested_root = (
-        repo_path if payload.target_repo == "." else Path(payload.target_repo).resolve()
+        repo_path if payload.target_repo == "." else canonical_root(payload.target_repo)
     )
     if requested_root != repo_path:
         raise HTTPException(status_code=403, detail="Alert cannot select a different project root")

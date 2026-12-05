@@ -9,6 +9,7 @@ from typing import Any
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import JSONResponse
 
+from agentscan.guard.path import canonical_root
 from agentscan.ui.security import project_path
 from agentscan.ui.status_labels import assess_mcp_tool_registration
 from agentscan.ui.validation import Fields, directory_field, validation_error_response
@@ -89,7 +90,7 @@ async def api_mcp_invoke(request: Request, payload: dict[str, Any]) -> Any:
             if not argument_fields.errors and team not in ("trio", "agency", "stealth"):
                 assert team is not None
                 try:
-                    team_path = project_path(request, team)
+                    team_path = canonical_root(project_path(request, team))
                 except HTTPException as error:
                     return validation_error_response(
                         {

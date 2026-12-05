@@ -12,11 +12,12 @@ import ipaddress
 import json
 import sys
 from dataclasses import dataclass
-from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
 
 from loguru import logger
+
+from agentscan.guard.path import canonical_root
 
 # Configure stdio logging only when actually starting this server, not on import.
 
@@ -346,7 +347,7 @@ def handle_audit(args: dict[str, Any]) -> str:
     result = run.payload()
     result.update(
         {
-            "audit_path": str(Path(path_str).resolve()),
+            "audit_path": str(canonical_root(path_str)),
             "checks_run": run.total_checks,
             "findings_count": len(run.findings),
             "findings": [

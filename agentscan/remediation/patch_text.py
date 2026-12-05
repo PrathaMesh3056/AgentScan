@@ -11,6 +11,8 @@ from __future__ import annotations
 import difflib
 from pathlib import Path
 
+from agentscan.guard.path import PathSecurityError, canonical_root
+
 
 def normalize_newlines(text: str) -> str:
     """Return text with CRLF and lone CR line endings converted to LF."""
@@ -26,15 +28,13 @@ def repo_relative_path(path: str | Path, root: str | Path | None) -> str:
     """
     candidate = Path(path)
     if root is not None:
-        root_path = Path(root).resolve()
+        root_path = canonical_root(root)
         try:
-            resolved = (
-                candidate.resolve()
-                if candidate.is_absolute()
-                else (root_path / candidate).resolve()
+            resolved = canonical_root(
+                candidate if candidate.is_absolute() else root_path / candidate
             )
             return resolved.relative_to(root_path).as_posix()
-        except (OSError, ValueError):
+        except (OSError, ValueError, PathSecurityError):
             pass
     if candidate.is_absolute():
         return candidate.name

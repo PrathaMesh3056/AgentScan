@@ -242,10 +242,11 @@ class Fields:
 
 def directory_field(request: Request, value: str | None, field: str = "path") -> JSONResponse | str:
     """Check a scoped existing directory only after lexical fields have passed."""
+    from agentscan.guard.path import canonical_root
     from agentscan.ui.security import project_path
 
     try:
-        path = project_path(request, value or "")
+        path = canonical_root(project_path(request, value or ""))
     except HTTPException as error:
         return validation_error_response(
             {field: "Choose a path within the configured project."}, error.status_code

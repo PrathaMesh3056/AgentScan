@@ -13,6 +13,7 @@ import yaml
 from loguru import logger
 
 from agentscan.core.models import Finding, Severity
+from agentscan.guard.path import canonical_root
 from agentscan.supply_chain.coverage import record_coverage
 from agentscan.supply_chain.dep_scanner import _parse_dependencies
 
@@ -59,7 +60,7 @@ def scan_typosquats(path: str, *, coverage: list[dict] | None = None) -> tuple[l
         (findings, checks_run) where checks_run = number of dependencies parsed.
     """
     issues: list[str] = []
-    if not Path(path).exists():
+    if not canonical_root(path).exists():
         issues.append("Selected audit path does not exist.")
     deps = _parse_dependencies(path, issues)
     typosquat_map = _load_typosquats(issues)
