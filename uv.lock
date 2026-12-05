@@ -19,8 +19,10 @@ constraints = [
     { name = "brotlicffi", specifier = ">=1.2.1.0" },
     { name = "certifi", specifier = ">=2026.10.19" },
     { name = "filelock", specifier = ">=4.2.1" },
+    { name = "fsspec", specifier = ">=2026.6.0" },
     { name = "pygments", specifier = ">=2.20.0" },
     { name = "requests", specifier = ">=2.33.0" },
+    { name = "setuptools", specifier = ">=84.1.0" },
     { name = "urllib3", specifier = ">=2.8.0" },
     { name = "virtualenv", specifier = ">=21.14.9" },
 ]
@@ -200,7 +202,7 @@ dev = [
     { name = "cryptography", specifier = ">=43.0.0" },
     { name = "fakeredis", specifier = ">=2.26" },
     { name = "fastapi", specifier = ">=0.115.0" },
-    { name = "graphifyy", specifier = ">=0.9.69" },
+    { name = "graphifyy", specifier = ">=0.9.70" },
     { name = "mypy", specifier = ">=1.9" },
     { name = "opentelemetry-api", specifier = ">=1.45.1" },
     { name = "opentelemetry-sdk", specifier = ">=1.45.1" },
@@ -1045,11 +1047,11 @@ woff = [
 
 [[package]]
 name = "fsspec"
-version = "2026.4.0"
+version = "2026.9.0"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/d5/8d/1c51c094345df128ca4a990d633fe1a0ff28726c9e6b3c41ba65087bba1d/fsspec-2026.4.0.tar.gz", hash = "sha256:301d8ac70ae90ef3ad05dcf94d6c3754a097f9b5fe4667d2787aa359ec7df7e4", size = 312760, upload-time = "2026-04-29T20:42:38.635Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/77/cd/9be253869fc42e764de7f3dedd6969af7d44ff9c3375214a3442a6f3fc08/fsspec-2026.9.0.tar.gz", hash = "sha256:0f08147951c8cb31d844c3547d631053b127863b60be04cf06e121333ee0e2fe", size = 333545, upload-time = "2026-09-18T17:50:42.825Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/d5/0c/043d5e551459da400957a1395e0febbf771446ff34291afcbe3d8be2a279/fsspec-2026.4.0-py3-none-any.whl", hash = "sha256:11ef7bb35dab8a394fde6e608221d5cf3e8499401c249bebaeaad760a1a8dec2", size = 203402, upload-time = "2026-04-29T20:42:36.842Z" },
+    { url = "https://files.pythonhosted.org/packages/6c/c0/a98505f18594f1bce828bb159cec0fcf9860562f1a2c85913409fc8f3d9e/fsspec-2026.9.0-py3-none-any.whl", hash = "sha256:8dd6e646e99ea382bd85f97a45e6b526a442d79423a7dc673f1e2756d05fcb5f", size = 221738, upload-time = "2026-09-18T17:50:41.341Z" },
 ]
 
 [[package]]
@@ -1080,11 +1082,12 @@ wheels = [
 
 [[package]]
 name = "graphifyy"
-version = "0.9.69"
+version = "0.9.126"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "networkx" },
     { name = "numpy" },
+    { name = "pyyaml" },
     { name = "rapidfuzz" },
     { name = "tree-sitter" },
     { name = "tree-sitter-bash" },
@@ -1113,9 +1116,9 @@ dependencies = [
     { name = "tree-sitter-verilog" },
     { name = "tree-sitter-zig" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/af/24/d01ec1320d4d7e31478b40615bc12422ac7456a8670bdbd902f7ae4455aa/graphifyy-0.9.69.tar.gz", hash = "sha256:30434707325766a7bc1b4d9d9607ddfe6dcb534ef3efd4bf5e5aa7a64318cca8", size = 2357197, upload-time = "2026-09-26T13:07:05.506Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/d8/41/9c44a6d94a7529359001a3aa779157d14b1be707f25678849b580fd62419/graphifyy-0.9.126.tar.gz", hash = "sha256:45139c447430cf20c3d912c4f5ebc63bad601f3cb7bea52804191deba7a04b37", size = 3899081, upload-time = "2026-12-03T21:35:06.249Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/b8/b0/c53532c1bb26d32e676f8ca2af0f71ef328034ac4bc4a7e0758e8cf14727/graphifyy-0.9.69-py3-none-any.whl", hash = "sha256:0d6878847790207a383be9434cb81e276ab7597ab7005eddcd06e06ece3c8d61", size = 1500761, upload-time = "2026-09-26T13:07:03.222Z" },
+    { url = "https://files.pythonhosted.org/packages/98/0f/4d0d82a8f34d933913c764772746f2c3bb7f2439ceac191e2bce00594fad/graphifyy-0.9.126-py3-none-any.whl", hash = "sha256:dcc43274bcf88ea5fdb41bb681552e741e1df36f24f412a4efc45f74b78ce5d3", size = 2177300, upload-time = "2026-12-03T21:35:04.097Z" },
 ]
 
 [[package]]
@@ -3267,11 +3270,11 @@ wheels = [
 
 [[package]]
 name = "setuptools"
-version = "78.1.0"
+version = "84.2.1"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/a9/5a/0db4da3bc908df06e5efae42b44e75c81dd52716e10192ff36d0c1c8e379/setuptools-78.1.0.tar.gz", hash = "sha256:18fd474d4a82a5f83dac888df697af65afa82dec7323d09c3e37d1f14288da54", size = 1367827, upload-time = "2025-03-25T22:49:35.332Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/70/b3/c19426f783614d625699a4b247faf628ea9ab1db228674491767b417f9e1/setuptools-84.2.1.tar.gz", hash = "sha256:3ff8b3b5492a0aa66960f4419365a86b84e013070d4313e4d4a6894f5d64d6bc", size = 1230289, upload-time = "2026-10-20T19:01:37.742Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/54/21/f43f0a1fa8b06b32812e0975981f4677d28e0f3271601dc88ac5a5b83220/setuptools-78.1.0-py3-none-any.whl", hash = "sha256:3e386e96793c8702ae83d17b853fb93d3e09ef82ec62722e61da5cd22376dcd8", size = 1256108, upload-time = "2025-03-25T22:49:33.13Z" },
+    { url = "https://files.pythonhosted.org/packages/ef/55/6dc6d6bb953bdfc52519a0059592c52b6e3b8ad51cf8256dffceb55b0610/setuptools-84.2.1-py3-none-any.whl", hash = "sha256:ca140b45d5325a9478f880e351484f62fef15f336462e449ca0c03c873d589c2", size = 876263, upload-time = "2026-10-20T19:01:35.678Z" },
 ]
 
 [[package]]

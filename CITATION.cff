@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you use AgentScan in research or reporting, please cite it as below."
+title: "AgentScan"
+abstract: >-
+  AgentScan is an open-source security scanner for AI agents and LLM
+  applications. It supports authorized adversarial testing, static source and
+  dependency audits, evidence-backed findings, and JSON, SARIF, HTML, and PDF
+  reporting.
+type: software
+authors:
+  - family-names: Patil
+    given-names: Prathamesh
+    alias: PrathaMesh3056
+    email: prathameshpatil300804@gmail.com
+    website: https://github.com/PrathaMesh3056
+repository-code: https://github.com/PrathaMesh3056/AgentScan
+url: https://github.com/PrathaMesh3056/AgentScan
+license: Apache-2.0
+version: 0.2.0
+keywords:
+  - ai-security
+  - llm-security
+  - agent-security
+  - prompt-injection
+  - red-teaming
+  - vulnerability-scanner

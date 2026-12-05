@@ -4,9 +4,13 @@ version = "0.2.0"
 description = "Open-source security scanner for AI agents — red-teaming, exploit engine, AI dependency scanner"
 readme = "README.md"
 requires-python = ">=3.12"
-license = { text = "Apache-2.0" }
+license = "Apache-2.0"
+license-files = ["LICENSE"]
 authors = [
-    { name = "Prathamesh", email = "author@agentscan.dev" }
+    { name = "Prathamesh Patil", email = "prathameshpatil300804@gmail.com" }
+]
+maintainers = [
+    { name = "Prathamesh Patil", email = "prathameshpatil300804@gmail.com" }
 ]
 keywords = [
     "security",
@@ -20,12 +24,15 @@ keywords = [
 ]
 classifiers = [
     "Development Status :: 4 - Beta",
+    "Environment :: Console",
     "Intended Audience :: Developers",
     "Intended Audience :: Information Technology",
-    "Topic :: Security",
     "License :: OSI Approved :: Apache Software License",
+    "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Security",
 ]
 dependencies = [
     "pydantic>=2.0",
@@ -51,7 +58,10 @@ agentscan-gateway = "agentscan.gateway.cli:main"
 Homepage = "https://github.com/PrathaMesh3056/AgentScan"
 Repository = "https://github.com/PrathaMesh3056/AgentScan"
 Documentation = "https://github.com/PrathaMesh3056/AgentScan#readme"
+Changelog = "https://github.com/PrathaMesh3056/AgentScan/blob/main/CHANGELOG.md"
 Issues = "https://github.com/PrathaMesh3056/AgentScan/issues"
+Discussions = "https://github.com/PrathaMesh3056/AgentScan/discussions"
+Security = "https://github.com/PrathaMesh3056/AgentScan/security/policy"
 
 [project.optional-dependencies]
 deep = [
@@ -170,7 +180,7 @@ dev = [
     "opentelemetry-api>=1.45.1",
     "opentelemetry-sdk>=1.45.1",
     "prometheus-client>=0.20.0",
-    "graphifyy>=0.9.69",
+    "graphifyy>=0.9.70",
     "radon>=6.0.1",
 ]
 
@@ -247,8 +257,10 @@ constraint-dependencies = [
     "brotlicffi>=1.2.1.0",
     "certifi>=2026.10.19",
     "filelock>=4.2.1",
+    "fsspec>=2026.6.0",
     "pygments>=2.20.0",
     "requests>=2.33.0",
+    "setuptools>=84.1.0",
     "urllib3>=2.8.0",
     "virtualenv>=21.14.9",
 ]
