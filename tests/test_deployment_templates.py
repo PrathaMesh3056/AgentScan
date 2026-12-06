@@ -21,6 +21,9 @@ def test_runtime_images_use_locked_profiles_and_non_root_execution(name):
     source = (ROOT / name).read_text(encoding="utf-8")
     assert "COPY pyproject.toml uv.lock README.md LICENSE CHANGELOG.md" in source
     assert "ghcr.io/astral-sh/uv:0.12.3" in source and ":latest" not in source
+    from_lines = [line for line in source.splitlines() if line.startswith("FROM ")]
+    assert from_lines and all("@sha256:" in line for line in from_lines)
+    assert "--from=ghcr.io/astral-sh/uv:0.12.3@sha256:" in source
     assert "uv sync --locked --no-dev --no-install-project" in source
     assert all(f"--extra {extra}" in source for extra in ("ui", "api", "telemetry"))
     assert "--no-deps /dist/*.whl" in source
@@ -30,6 +33,12 @@ def test_runtime_images_use_locked_profiles_and_non_root_execution(name):
         assert "--extra deep" in source
         assert "HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1" in source
         assert "ollama pull" not in source and "snapshot_download" not in source
+
+
+def test_evaluation_image_pins_base_digest():
+    source = (ROOT / "evaluation/Dockerfile").read_text(encoding="utf-8")
+    from_lines = [line for line in source.splitlines() if line.startswith("FROM ")]
+    assert from_lines and all("@sha256:" in line for line in from_lines)
 
 
 def test_dashboard_compose_port_is_loopback_only():
