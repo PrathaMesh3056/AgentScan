@@ -44,6 +44,8 @@ def _probe_failure_message(cause: str | None, status: int | None) -> str:
     """Render a fixed message from structured probe outcome fields."""
     if type(status) is int and 100 <= status <= 599:
         return f"Sentinel target returned HTTP {status}. Check endpoint and target authentication."
+    if cause is None:
+        return _CAUSE_MESSAGES["request"]
     return _CAUSE_MESSAGES.get(cause, _CAUSE_MESSAGES["request"])
 
 
