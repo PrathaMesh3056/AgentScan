@@ -71,7 +71,7 @@ The 9 October final disposable CPU proof built the wheel into a locked Linux ima
 
 Before releasing an image:
 
-1. Choose verified digests for the Python and uv base images. The supplied Dockerfiles pin the uv version but still use mutable image tags and operating-system package repositories; they do not claim a hermetic build.
+1. Verify the pinned Python and uv base-image digests still resolve to the intended releases. The supplied Dockerfiles pin both images by digest and the uv version, but operating-system package repositories remain mutable; they do not claim a hermetic build.
 2. Build in a clean approved environment, audit the selected **Linux** lock/dependency profile and image packages, and run startup/import/health tests against those exact built bytes. CPU and DEEP images need separate checks. The local CPU proof downloaded locked dependencies and checked imports/CLI/dashboard startup; API/worker imports alone do not establish image-level durable-service health, complete Linux regression, container/OS advisory coverage or the optional DEEP profile.
 3. Exercise non-root volume ownership and mount modes, cancellation/restarts, resource limits and dependency outages. Configure TLS/authentication on externally accessible Redis/PostgreSQL services.
 4. Record the image digest, source revision, dependency selection and test receipt. Scan/sign/provide provenance according to the release policy. Do not infer runtime integrity from a tag name.
