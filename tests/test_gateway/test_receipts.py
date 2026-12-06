@@ -269,7 +269,7 @@ def test_restart_replays_wal_record_missing_from_jsonl(tmp_path: Path) -> None:
 def test_foreign_wal_record_is_rejected_without_extending_authoritative_chain(
     tmp_path: Path,
 ) -> None:
-    import agentscan.gateway.receipts as receipts_module
+    from agentscan.gateway import receipts as receipts_module
 
     first_store = store(tmp_path)
     first_store.acquire_writer_lease()
@@ -291,7 +291,7 @@ def test_foreign_wal_record_is_rejected_without_extending_authoritative_chain(
 
 
 def test_invalid_full_wal_proposal_is_rejected_before_any_jsonl_write(tmp_path: Path) -> None:
-    import agentscan.gateway.receipts as receipts_module
+    from agentscan.gateway import receipts as receipts_module
 
     instance = store(tmp_path)
     first = seal_receipt(receipt())
@@ -308,7 +308,7 @@ def test_invalid_full_wal_proposal_is_rejected_before_any_jsonl_write(tmp_path: 
 
 
 def test_foreign_writer_wal_is_rejected_before_jsonl_replay(tmp_path: Path) -> None:
-    import agentscan.gateway.receipts as receipts_module
+    from agentscan.gateway import receipts as receipts_module
 
     instance = store(tmp_path, writer_id="writer-a")
     foreign_writer = seal_receipt(receipt(writer_id="writer-b"))
@@ -365,7 +365,7 @@ def test_partial_wal_record_fails_closed(tmp_path: Path) -> None:
 def test_wal_group_append_is_fsynced_before_authoritative_jsonl(
     tmp_path: Path, monkeypatch
 ) -> None:
-    import agentscan.gateway.receipts as receipts_module
+    from agentscan.gateway import receipts as receipts_module
 
     instance = store(tmp_path)
     instance.acquire_writer_lease()
@@ -385,7 +385,7 @@ def test_wal_group_append_is_fsynced_before_authoritative_jsonl(
 
 
 def test_new_wal_and_jsonl_files_fsync_parent_directory(tmp_path: Path, monkeypatch) -> None:
-    import agentscan.gateway.receipts as receipts_module
+    from agentscan.gateway import receipts as receipts_module
 
     synced: list[Path] = []
     monkeypatch.setattr(receipts_module, "_fsync_directory", synced.append)
@@ -400,7 +400,7 @@ def test_new_wal_and_jsonl_files_fsync_parent_directory(tmp_path: Path, monkeypa
 
 
 def test_epoch_replace_fsyncs_parent_directory_after_replace(tmp_path: Path, monkeypatch) -> None:
-    import agentscan.gateway.receipts as receipts_module
+    from agentscan.gateway import receipts as receipts_module
 
     events: list[str | Path] = []
     original_replace = receipts_module.os.replace

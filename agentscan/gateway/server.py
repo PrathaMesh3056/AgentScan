@@ -73,7 +73,9 @@ class GatewayRequestContext:
 
 
 class ToolRuntime(Protocol):
-    async def list_tools(self, context: GatewayRequestContext) -> Sequence[Tool]: ...
+    async def list_tools(self, context: GatewayRequestContext) -> Sequence[Tool]:
+        pass
+
     async def call_tool(
         self,
         context: GatewayRequestContext,
@@ -81,8 +83,11 @@ class ToolRuntime(Protocol):
         arguments: Mapping[str, Any],
         *,
         meta: Mapping[str, Any] | None = None,
-    ) -> CallToolResult: ...
-    def readiness(self) -> Readiness: ...
+    ) -> CallToolResult:
+        pass
+
+    def readiness(self) -> Readiness:
+        pass
 
 
 class UnavailableToolRuntime:

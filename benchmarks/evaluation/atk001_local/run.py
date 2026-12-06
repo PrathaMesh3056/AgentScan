@@ -273,7 +273,6 @@ async def run(args: argparse.Namespace) -> int:
             continue
         case_start = time.monotonic()
         complete = True
-        finish = "fixture_complete"
         response: dict[str, Any]
         criterion: str | None = reference
         fail = False

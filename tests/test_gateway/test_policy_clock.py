@@ -17,7 +17,7 @@ import yaml
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
-import agentscan.gateway.policy as policy_module
+from agentscan.gateway import policy as policy_module
 from agentscan.gateway.policy import PolicyError, sign_policy, verify_policy_bundle
 
 NOW = datetime(2026, 11, 10, 12, 0, tzinfo=UTC)

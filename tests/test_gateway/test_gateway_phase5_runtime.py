@@ -12,7 +12,7 @@ from typing import Any
 import pytest
 from mcp.types import CallToolResult, TextContent, Tool
 
-import agentscan.gateway.runtime as runtime_module
+from agentscan.gateway import runtime as runtime_module
 from agentscan.gateway.catalog import ToolCatalog, tool_schema_hash
 from agentscan.gateway.config import GatewaySettings
 from agentscan.gateway.errors import GatewayError

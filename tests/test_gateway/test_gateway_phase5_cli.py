@@ -108,6 +108,4 @@ def test_reconcile_rejects_malformed_request_hash() -> None:
         )
 
     with pytest.raises(cli.GatewayCliError, match="request hash"):
-        import asyncio
-
         asyncio.run(run())

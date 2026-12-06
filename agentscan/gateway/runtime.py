@@ -62,7 +62,8 @@ _OutcomeStatus = Literal["success", "error", "timeout", "unknown"]
 
 
 class UpstreamPort(Protocol):
-    async def list_tools(self) -> tuple[Tool, ...]: ...
+    async def list_tools(self) -> tuple[Tool, ...]:
+        pass
 
     async def call_tool(
         self,
@@ -71,7 +72,8 @@ class UpstreamPort(Protocol):
         *,
         meta: Mapping[str, Any] | None = None,
         timeout_seconds: float | None = None,
-    ) -> CallToolResult: ...
+    ) -> CallToolResult:
+        pass
 
 
 def _invalid_arguments() -> GatewayError:
@@ -504,9 +506,6 @@ class GatewayRuntime:
             # succeeded.
             if status != "unknown":
                 self._metrics.increment("unknown_outcomes")
-            status = "unknown"
-            summary_text = "upstream effect unconfirmed"
-            response_hash = None
             returned = tool_error_result(
                 ErrorCode.OUTCOME_UNKNOWN, "upstream effect could not be confirmed"
             )

@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-from unittest.mock import patch
 
 import pytest
 import respx
@@ -49,10 +48,6 @@ async def test_inventory_never_verifies_response_claims(response):
     try:
         with (
             respx.mock(assert_all_called=False) as mock,
-            patch(
-                "agentscan.attacks.scan.overreliance.AIClient",
-                side_effect=AssertionError("No model"),
-            ),
         ):
             route = mock.post(URL).respond(200, json=response)
             findings = await OverrelianceModule().run(

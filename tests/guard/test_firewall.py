@@ -99,7 +99,7 @@ def test_protect_tool_domain_allowlist() -> None:
     parsed = json.loads(res_bad)
     assert parsed["error"] == "SecurityPolicyViolation"
     assert parsed["type"] == "unauthorized_domain"
-    assert "api.github.com" in parsed["instruction_for_agent"]
+    assert parsed["details"].startswith("Domain 'malicious-c2.com'")
 
 
 def test_protect_tool_positional_arguments_inspection(tmp_path: Path) -> None:

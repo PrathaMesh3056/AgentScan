@@ -49,12 +49,12 @@ class SandboxBase(ABC):
     @abstractmethod
     def tier_name(self) -> str:
         """Return the unique tier identifier name."""
-        ...
+        pass
 
     @abstractmethod
     def is_available(self) -> bool:
         """Check whether this sandbox tier is installed and functional on the host."""
-        ...
+        pass
 
     @abstractmethod
     def execute_in_sandbox(
@@ -83,4 +83,4 @@ class SandboxBase(ABC):
         SandboxResult
             Execution results and telemetry.
         """
-        ...
+        pass

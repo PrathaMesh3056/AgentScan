@@ -137,7 +137,7 @@ class TestFormatAwareSecretScanning:
         assert any("not fully assessed" in issue for issue in coverage[-1]["limitations"])
 
     def test_yaml_line_parser_fallback_when_pyyaml_unavailable(self, monkeypatch) -> None:
-        import agentscan.supply_chain.secret_scanner as secret_scanner
+        from agentscan.supply_chain import secret_scanner
 
         monkeypatch.setattr(secret_scanner, "yaml", None)
         findings, checks, coverage = _scan("yaml")

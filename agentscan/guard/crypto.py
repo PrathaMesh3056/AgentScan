@@ -8,7 +8,6 @@ from __future__ import annotations
 import hmac
 import secrets
 
-from cryptography.exceptions import InvalidTag  # noqa: F401
 from cryptography.hazmat.primitives.ciphers.aead import AESGCMSIV
 from cryptography.hazmat.primitives.kdf.argon2 import Argon2id
 

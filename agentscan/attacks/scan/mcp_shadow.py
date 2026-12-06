@@ -12,7 +12,6 @@ from urllib.parse import urlsplit
 import httpx
 
 from agentscan.attacks.scan.runner import YamlScanRunner
-from agentscan.core.ai_client import AIClient  # noqa: F401 - compatibility import
 from agentscan.core.client import AgentScanClient
 from agentscan.core.evaluator import LLMJudge
 from agentscan.core.mcp_inventory import McpInventoryBaseline, compare_mcp_inventory

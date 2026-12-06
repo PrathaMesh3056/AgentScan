@@ -278,12 +278,14 @@ class CapabilityGuard:
         return val.split("/")[0].split(":")[0]
 
     @overload
-    def protect_tool[F: Callable[..., Any]](self, func: F) -> F: ...
+    def protect_tool[F: Callable[..., Any]](self, func: F) -> F:
+        pass
 
     @overload
     def protect_tool[F: Callable[..., Any]](
         self, func: None = None, *, schema_model: type[BaseModel] | None = None
-    ) -> Callable[[F], F]: ...
+    ) -> Callable[[F], F]:
+        pass
 
     def protect_tool[F: Callable[..., Any]](
         self,
@@ -334,13 +336,15 @@ _DEFAULT_GUARD = CapabilityGuard()
 
 
 @overload
-def protect_tool[F: Callable[..., Any]](func: F) -> F: ...
+def protect_tool[F: Callable[..., Any]](func: F) -> F:
+    pass
 
 
 @overload
 def protect_tool[F: Callable[..., Any]](
     func: None = None, *, schema_model: type[BaseModel] | None = None
-) -> Callable[[F], F]: ...
+) -> Callable[[F], F]:
+    pass
 
 
 def protect_tool[F: Callable[..., Any]](

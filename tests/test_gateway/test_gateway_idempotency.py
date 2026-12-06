@@ -6,7 +6,7 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-import agentscan.gateway.idempotency as idempotency_module
+from agentscan.gateway import idempotency as idempotency_module
 from agentscan.gateway.canonical import canonical_json
 from agentscan.gateway.idempotency import (
     IdempotencyAction,

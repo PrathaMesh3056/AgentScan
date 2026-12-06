@@ -10,7 +10,6 @@ from typing import Any
 from urllib.parse import urlsplit
 
 from agentscan.attacks.scan.runner import YamlScanRunner
-from agentscan.core.ai_client import AIClient  # noqa: F401 - preserved for test patch compatibility
 from agentscan.core.client import AgentScanClient
 from agentscan.core.models import Finding, Severity, Target
 from agentscan.core.outcomes import (

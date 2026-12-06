@@ -399,7 +399,6 @@ def scan_secrets(path: str, *, coverage: list[dict] | None = None) -> tuple[list
     Returns:
         (findings, checks_run) where checks_run = number of fully assessed files.
     """
-    root = Path(path)
     root = canonical_root(path)
     issues: list[str] = []
     candidates = collect_inputs(

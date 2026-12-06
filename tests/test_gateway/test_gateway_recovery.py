@@ -310,7 +310,7 @@ def test_append_failure_leaves_durable_progress_for_next_recovery(tmp_path, monk
 
 
 def test_recovery_module_has_no_upstream_client_dependency(tmp_path) -> None:
-    import agentscan.gateway.recovery as recovery_module
+    from agentscan.gateway import recovery as recovery_module
 
     assert "upstream" not in recovery_module.__dict__
     store = make_store(tmp_path)
