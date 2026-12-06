@@ -167,6 +167,7 @@ async def api_attacks() -> Any:
         )
     return _attack_catalog_response(modules_data)
 
+
 @router.get("/api/guardrails")
 async def api_guardrails() -> Any:
     from agentscan.reporting.gateway_exporter import (
