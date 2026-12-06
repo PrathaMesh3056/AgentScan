@@ -342,20 +342,20 @@ class UpstreamClient:
             supervisor.cancel()
             await self._drain(supervisor)
         except Exception:
-            pass
+            return
         except BaseExceptionGroup:
-            pass
+            return
 
     @staticmethod
     async def _drain(task: asyncio.Task[None]) -> None:
         try:
             await task
         except asyncio.CancelledError:
-            pass
+            return
         except Exception:
-            pass
+            return
         except BaseExceptionGroup:
-            pass
+            return
 
     def _probe_reachable(self, timeout_seconds: float) -> bool | None:
         """Quick TCP probe: True reachable, False refused immediately, None timed out."""

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+from contextlib import closing
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
@@ -522,7 +523,7 @@ def test_store_append_updates_retention_index_without_a_full_rebuild(
 ) -> None:
     chain = store(tmp_path)
     chain.acquire_writer_lease()
-    try:
+    with closing(chain):
         now = datetime.now(UTC)
         recent = receipt(timestamp=utc_timestamp(now - timedelta(days=1)))
         expired = receipt(
@@ -554,8 +555,6 @@ def test_store_append_updates_retention_index_without_a_full_rebuild(
             )
             == ()
         )
-    finally:
-        chain.close()
 
 
 def test_store_trace_index_tracks_appends_and_reopen(tmp_path: Path) -> None:
@@ -569,10 +568,8 @@ def test_store_trace_index_tracks_appends_and_reopen(tmp_path: Path) -> None:
 
     reopened = store(tmp_path)
     reopened.acquire_writer_lease()
-    try:
+    with closing(reopened):
         assert reopened.receipts_for_trace("trace-1") == (decision, outcome)
-    finally:
-        reopened.close()
 
 
 @pytest.mark.parametrize(

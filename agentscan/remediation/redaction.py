@@ -11,6 +11,8 @@ import os
 import re
 from typing import Any
 
+from loguru import logger
+
 _ASSIGNMENT_RE = re.compile(
     r"(?i)\b([A-Za-z_][A-Za-z0-9_]*(?:key|secret|token|password|credential|auth)[A-Za-z0-9_]*)"
     r"\s*([:=])\s*"
@@ -67,8 +69,8 @@ def _collect_secret_values(*args: Any, **kwargs: Any) -> list[str]:
             redaction_secrets = getattr(context, "redaction_secrets", None)
             if redaction_secrets:
                 values.extend(str(v) for v in redaction_secrets if v)
-    except Exception:
-        pass
+    except Exception as exc:
+        logger.debug("Context redaction secrets unavailable: {}", type(exc).__name__)
 
     deduped: list[str] = []
     seen: set[str] = set()

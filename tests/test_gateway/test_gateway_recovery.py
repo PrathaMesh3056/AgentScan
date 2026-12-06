@@ -569,7 +569,7 @@ def test_reconciliation_mismatches_denials_and_completed_states_fail_without_app
                 response_hash=RESPONSE_HASH,
             )
         before = len(store.receipts)
-        try:
+        with pytest.raises(ReconciliationError):
             reconcile(
                 store,
                 idempotency_key=RAW_KEY,
@@ -577,10 +577,6 @@ def test_reconciliation_mismatches_denials_and_completed_states_fail_without_app
                 max_key_bytes=128,
                 now=NOW,
             )
-        except ReconciliationError:
-            pass
-        else:
-            pytest.fail(f"reconciliation accepted {label}")
         assert len(store.receipts) == before
         store.close()
 

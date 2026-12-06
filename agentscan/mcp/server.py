@@ -570,13 +570,36 @@ def process_jsonrpc_message(
                     ]
                 },
             }
-        except Exception as e:
+        except ValueError:
             return {
                 "jsonrpc": "2.0",
                 "id": req_id,
                 "result": {
                     "isError": True,
-                    "content": [{"type": "text", "text": f"Error executing tool {tool_name}: {e}"}],
+                    "content": [
+                        {
+                            "type": "text",
+                            "text": (
+                                f"Error executing tool {tool_name}: the request was rejected "
+                                "by server policy or validation."
+                            ),
+                        }
+                    ],
+                },
+            }
+        except Exception:
+            logger.exception("MCP tool execution failed: {}", tool_name)
+            return {
+                "jsonrpc": "2.0",
+                "id": req_id,
+                "result": {
+                    "isError": True,
+                    "content": [
+                        {
+                            "type": "text",
+                            "text": f"Error executing tool {tool_name}: internal error.",
+                        }
+                    ],
                 },
             }
 

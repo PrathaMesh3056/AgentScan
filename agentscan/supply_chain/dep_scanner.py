@@ -343,7 +343,7 @@ def _scan_range_dependencies(range_deps: list[tuple[str, str]]) -> list[Finding]
                     seen.add(key)
                     findings.append(_finding_from_specifier(pkg, spec_str, bad_ver, entry))
             except InvalidSpecifier:
-                pass
+                continue
 
     return findings
 

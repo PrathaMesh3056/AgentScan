@@ -19,6 +19,16 @@ def normalize_newlines(text: str) -> str:
     return text.replace("\r\n", "\n").replace("\r", "\n")
 
 
+def _cleaned_relative(candidate: Path) -> str:
+    """Return a host-independent relative form for a path outside the root."""
+    if candidate.is_absolute():
+        return candidate.name
+    text = candidate.as_posix()
+    while text.startswith("./"):
+        text = text[2:]
+    return text
+
+
 def repo_relative_path(path: str | Path, root: str | Path | None) -> str:
     """Return a repository-relative POSIX path for patch headers and artifacts.
 
@@ -35,13 +45,8 @@ def repo_relative_path(path: str | Path, root: str | Path | None) -> str:
             )
             return resolved.relative_to(root_path).as_posix()
         except (OSError, ValueError, PathSecurityError):
-            pass
-    if candidate.is_absolute():
-        return candidate.name
-    text = candidate.as_posix()
-    while text.startswith("./"):
-        text = text[2:]
-    return text
+            return _cleaned_relative(candidate)
+    return _cleaned_relative(candidate)
 
 
 def unified_diff(before: str, after: str, relative_path: str) -> str:

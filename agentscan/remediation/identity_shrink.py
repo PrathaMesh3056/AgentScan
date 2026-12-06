@@ -68,11 +68,12 @@ def _target_manifests_for_finding(
         matched: list[Path] = []
         for mp in manifest_paths:
             try:
-                if mp.resolve() == target.resolve():
-                    matched.append(mp)
-                    continue
-            except Exception:
-                pass
+                same_file = mp.resolve() == target.resolve()
+            except (OSError, RuntimeError, ValueError):
+                same_file = False
+            if same_file:
+                matched.append(mp)
+                continue
             if mp.name == target.name:
                 matched.append(mp)
         return matched

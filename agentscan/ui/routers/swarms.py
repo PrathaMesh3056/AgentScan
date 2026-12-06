@@ -105,8 +105,8 @@ async def api_swarms_run(payload: dict[str, Any]) -> Any:
         validate_analysis_selection(analysis_mode, target_obj.data_classification, model)
     except ValidationError as error:
         return validation_error_response(model_field_errors(error))
-    except AIClientError as error:
-        return validation_error_response({"analysis_mode": str(error)})
+    except AIClientError:
+        return validation_error_response({"analysis_mode": "Choose a compatible analysis model."})
     coordinator = SwarmCoordinator(
         team_config=team_cfg,
         model_override=model,
@@ -134,8 +134,17 @@ async def api_swarms_run(payload: dict[str, Any]) -> Any:
 
     try:
         report = await coordinator.run_swarm(target_obj, callback=_on_turn)
-    except TargetRequestError as error:
-        return JSONResponse({"status": "inconclusive", "error": str(error)}, status_code=502)
+    except TargetRequestError:
+        return JSONResponse(
+            {
+                "status": "inconclusive",
+                "error": (
+                    "Swarm could not evaluate the target request. "
+                    "Check the endpoint and target authentication."
+                ),
+            },
+            status_code=502,
+        )
     await event_bus.publish(
         {
             "type": "swarm:complete",

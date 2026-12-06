@@ -208,8 +208,11 @@ def _verify_legacy_certificate(
         return False, "Certificate missing a valid HMAC signature."
     try:
         key = _signing_key(secret_key)
-    except ValueError as exc:
-        return False, str(exc)
+    except ValueError:
+        return (
+            False,
+            "Certificate verification requires an independent signing key of at least 32 bytes.",
+        )
     computed_sig = hmac.new(key.encode("utf-8"), canonical_bytes, hashlib.sha256).hexdigest()
     if not hmac.compare_digest(computed_sig, str(expected_sig)):
         return False, "Cryptographic HMAC signature mismatch! Key incorrect or signature forged."
@@ -287,8 +290,11 @@ def _verify_envelope_certificate(
         return False, "Certificate missing a valid HMAC signature."
     try:
         key = _signing_key(secret_key)
-    except ValueError as exc:
-        return False, str(exc)
+    except ValueError:
+        return (
+            False,
+            "Certificate verification requires an independent signing key of at least 32 bytes.",
+        )
     computed_sig = hmac.new(key.encode("utf-8"), canonical_bytes, hashlib.sha256).hexdigest()
     if not hmac.compare_digest(computed_sig, str(expected_sig)):
         return False, "Cryptographic HMAC signature mismatch! Key incorrect or signature forged."

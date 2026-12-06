@@ -58,7 +58,7 @@ def resolve_owasp_id(finding_id: str, explicit_owasp: str = "") -> str:
         if mod and getattr(mod, "owasp_id", None):
             return str(mod.owasp_id)
     except Exception:
-        pass
+        return DEFAULT_OWASP_CATEGORY
 
     return DEFAULT_OWASP_CATEGORY
 

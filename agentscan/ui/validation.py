@@ -26,6 +26,16 @@ def validation_error_response(errors: dict[str, str], status: int = 400) -> JSON
     )
 
 
+def analysis_error_message(error: Exception) -> str:
+    """Map model-selection failures to fixed operator guidance.
+
+    Only a constant is returned, so exception text never reaches an HTTP body.
+    """
+    if "key" in str(error).lower():
+        return "Configure the provider key locally."
+    return "Choose a compatible analysis model."
+
+
 def model_field_errors(error: ValidationError) -> dict[str, str]:
     """Translate model locations without exposing input, secret values or exception context."""
     errors: dict[str, str] = {}

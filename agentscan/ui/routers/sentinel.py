@@ -26,8 +26,30 @@ def _probe_failure(
     message: str,
 ) -> dict[str, Any]:
     """Record and return a bounded probe failure without exposing transport detail."""
+    return _probe_failure_record(reference, message, type(error).__name__)
+
+
+_CAUSE_MESSAGES: dict[str, str] = {
+    "connection": "Sentinel could not connect to the target. Check its endpoint and availability.",
+    "timeout": "The Sentinel target request timed out. Check target availability.",
+    "unavailable": "The selected connector cannot run Sentinel probes.",
+    "invalid_response": "The target returned an unsupported response; Sentinel could not evaluate it.",
+    "request": "Sentinel could not evaluate the target request. Check endpoint and authentication.",
+    "config": "Sentinel configuration is invalid. Review the target URL, interval, iterations, canary and webhook settings.",
+    "not_ready": "Sentinel connector was not opened before monitoring started.",
+}
+
+
+def _probe_failure_message(cause: str | None, status: int | None) -> str:
+    """Render a fixed message from structured probe outcome fields."""
+    if type(status) is int and 100 <= status <= 599:
+        return f"Sentinel target returned HTTP {status}. Check endpoint and target authentication."
+    return _CAUSE_MESSAGES.get(cause, _CAUSE_MESSAGES["request"])
+
+
+def _probe_failure_record(reference: str, message: str, error_type: str) -> dict[str, Any]:
     state.record_sentinel_probe("ERROR", error=message, error_id=reference)
-    logger.error("Sentinel probe failed [reference {}]: {}", reference, type(error).__name__[:80])
+    logger.error("Sentinel probe failed [reference {}]: {}", reference, error_type[:80])
     return {
         "status": "ERROR",
         "error": message,
@@ -74,10 +96,14 @@ async def api_sentinel_probe(payload: dict[str, Any] | None = None) -> Any:
 
     try:
         async with connector:
-            findings = await watcher.run_iteration(connector)
+            iteration = await watcher.run_iteration_result(connector)
     except SentinelProbeError as error:
         reference = str(uuid.uuid4())
-        diagnostic = _probe_failure(error, reference, str(error))
+        diagnostic = _probe_failure(
+            error,
+            reference,
+            "Sentinel could not evaluate the target request. Check endpoint and authentication.",
+        )
         await event_bus.publish({"type": "sentinel:error", "data": diagnostic})
         return JSONResponse(diagnostic, status_code=502)
     except Exception as error:
@@ -89,6 +115,17 @@ async def api_sentinel_probe(payload: dict[str, Any] | None = None) -> Any:
         await event_bus.publish({"type": "sentinel:error", "data": diagnostic})
         return JSONResponse(diagnostic, status_code=502)
 
+    if not iteration.complete:
+        reference = str(uuid.uuid4())
+        diagnostic = _probe_failure_record(
+            reference,
+            _probe_failure_message(iteration.error_cause, iteration.error_status),
+            "SentinelProbeError",
+        )
+        await event_bus.publish({"type": "sentinel:error", "data": diagnostic})
+        return JSONResponse(diagnostic, status_code=502)
+
+    findings = iteration.findings
     status = "ALERT" if findings else "PASS"
     recorded = state.record_sentinel_probe(status)
     event = {
@@ -189,12 +226,8 @@ async def api_sentinel_start(payload: dict[str, Any] | None = None) -> Any:
         await connector_stack.aclose()
         reference = str(uuid.uuid4())
         message = (
-            str(error)
-            if isinstance(error, SentinelProbeError)
-            else (
-                "Sentinel could not initialise the monitoring connector. "
-                "Check the target configuration and restart monitoring."
-            )
+            "Sentinel could not initialise the monitoring connector. "
+            "Check the target configuration and restart monitoring."
         )
         logger.error(
             "Sentinel watcher setup failed [reference {}]: {}",
@@ -253,9 +286,7 @@ async def api_sentinel_start(payload: dict[str, Any] | None = None) -> Any:
 
             reference = str(uuid.uuid4())
             message = "Sentinel monitoring failed. Review the diagnostic reference and restart after correcting the monitoring configuration."
-            if isinstance(error, SentinelProbeError):
-                message = str(error)
-            elif isinstance(error, TargetRequestError):
+            if isinstance(error, TargetRequestError):
                 message = "Sentinel could not evaluate a target request. Check the endpoint and target authentication, then restart monitoring."
             elif isinstance(error, ModuleUnavailableError):
                 message = "A required monitoring component is unavailable. Check the installed runtime dependencies and restart monitoring."

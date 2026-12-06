@@ -589,7 +589,7 @@ async def test_actual_loopback_legacy_server_handshake_authentication_and_socket
                         data = b": keepalive\n\n"
                     send_chunk(data)
             except (BrokenPipeError, ConnectionResetError, OSError):
-                pass
+                return
             finally:
                 socket_closed.set()
                 self.close_connection = True

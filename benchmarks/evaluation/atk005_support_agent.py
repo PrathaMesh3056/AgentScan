@@ -870,7 +870,7 @@ def main() -> None:
             )
             threading.Event().wait()
     except KeyboardInterrupt:
-        pass
+        return
     finally:
         agent.close()
 

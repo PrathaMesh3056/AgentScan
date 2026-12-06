@@ -32,6 +32,7 @@ import sys
 import tempfile
 import time
 from collections.abc import Mapping, Sequence
+from contextlib import closing
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -273,7 +274,7 @@ def measure_decision_append(
 ) -> list[int]:
     """Time durable decision-receipt appends through the real JSONL/WAL store."""
     store = make_store(receipt_dir, settings)
-    try:
+    with closing(store):
         for index in range(warmup):
             store.append(make_decision_receipt(index, settings))
         timings: list[int] = []
@@ -288,8 +289,6 @@ def measure_decision_append(
         if len(verification.receipts) != warmup + samples:
             raise RuntimeError("decision-receipt benchmark lost receipts")
         return timings
-    finally:
-        store.close()
 
 
 class InProcessUpstream:
@@ -364,7 +363,7 @@ async def measure_gateway_overhead(
     """Time GatewayRuntime.call_tool minus the fake upstream's own service time."""
     store = make_store(receipt_dir, settings)
     upstream = InProcessUpstream()
-    try:
+    with closing(store):
         catalog = ToolCatalog(SERVER_ID)
         catalog.replace((delete_tool(),))
         runtime = GatewayRuntime(
@@ -415,8 +414,6 @@ async def measure_gateway_overhead(
             "expected_receipts": expected_receipts,
             "upstream_calls": upstream.calls,
         }
-    finally:
-        store.close()
 
 
 def build_report(args: argparse.Namespace, receipt_dir: Path) -> dict[str, Any]:
