@@ -7,7 +7,7 @@ import json
 import socket
 import time
 from collections.abc import AsyncIterator
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, closing
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -382,7 +382,7 @@ def _seed_pending(
         writer_id=settings.writer_id,
     )
     store.acquire_writer_lease()
-    try:
+    with closing(store):
         store.append(
             _decision(
                 key_hash=hash_key(raw_key, max_bytes=settings.max_idempotency_key_bytes),
@@ -391,8 +391,6 @@ def _seed_pending(
                 key_id=bundle.key_id,
             )
         )
-    finally:
-        store.close()
 
 
 async def test_serve_allows_then_denies_and_records_receipts(

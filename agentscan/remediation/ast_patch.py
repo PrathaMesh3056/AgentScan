@@ -16,6 +16,7 @@ import json
 from pathlib import Path
 
 from agentscan.core.models import Finding
+from agentscan.guard.path import canonical_root
 from agentscan.remediation.models import FixAction
 from agentscan.remediation.paths import contained_path
 
@@ -246,6 +247,7 @@ def plan_ast_patches(findings: list[Finding], root_path: Path) -> list[FixAction
         "SC-FW-AUTO-003",
     )
     ast_findings = [f for f in findings if f.attack_id in supported_ids]
+    root_path = canonical_root(root_path)
     if not ast_findings or not root_path.exists():
         return []
 

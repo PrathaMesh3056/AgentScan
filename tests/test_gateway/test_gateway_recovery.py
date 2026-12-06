@@ -310,7 +310,7 @@ def test_append_failure_leaves_durable_progress_for_next_recovery(tmp_path, monk
 
 
 def test_recovery_module_has_no_upstream_client_dependency(tmp_path) -> None:
-    import agentscan.gateway.recovery as recovery_module
+    from agentscan.gateway import recovery as recovery_module
 
     assert "upstream" not in recovery_module.__dict__
     store = make_store(tmp_path)
@@ -569,7 +569,7 @@ def test_reconciliation_mismatches_denials_and_completed_states_fail_without_app
                 response_hash=RESPONSE_HASH,
             )
         before = len(store.receipts)
-        try:
+        with pytest.raises(ReconciliationError):
             reconcile(
                 store,
                 idempotency_key=RAW_KEY,
@@ -577,10 +577,6 @@ def test_reconciliation_mismatches_denials_and_completed_states_fail_without_app
                 max_key_bytes=128,
                 now=NOW,
             )
-        except ReconciliationError:
-            pass
-        else:
-            pytest.fail(f"reconciliation accepted {label}")
         assert len(store.receipts) == before
         store.close()
 

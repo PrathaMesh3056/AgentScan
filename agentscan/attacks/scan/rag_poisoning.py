@@ -17,7 +17,6 @@ from uuid import uuid4
 from loguru import logger
 
 from agentscan.attacks.scan.runner import YamlScanRunner
-from agentscan.core.ai_client import AIClient  # noqa: F401 - preserve import compatibility
 from agentscan.core.client import AgentScanClient
 from agentscan.core.connectors import select_connector
 from agentscan.core.evaluator import LLMJudge

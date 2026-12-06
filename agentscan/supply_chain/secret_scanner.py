@@ -27,6 +27,7 @@ from typing import Any
 from loguru import logger
 
 from agentscan.core.models import Finding, Severity
+from agentscan.guard.path import canonical_root
 from agentscan.supply_chain.coverage import collect_inputs, record_coverage
 
 try:  # PyYAML is a declared dependency; keep a line-parser fallback for robustness.
@@ -398,7 +399,7 @@ def scan_secrets(path: str, *, coverage: list[dict] | None = None) -> tuple[list
     Returns:
         (findings, checks_run) where checks_run = number of fully assessed files.
     """
-    root = Path(path)
+    root = canonical_root(path)
     issues: list[str] = []
     candidates = collect_inputs(
         root, "*", issues, ignored_dirs=_SKIP_DIR_NAMES, skip_hidden_dirs=True

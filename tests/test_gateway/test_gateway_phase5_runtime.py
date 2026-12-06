@@ -5,13 +5,14 @@ from __future__ import annotations
 import asyncio
 import itertools
 from collections.abc import Mapping
+from contextlib import closing
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import pytest
 from mcp.types import CallToolResult, TextContent, Tool
 
-import agentscan.gateway.runtime as runtime_module
+from agentscan.gateway import runtime as runtime_module
 from agentscan.gateway.catalog import ToolCatalog, tool_schema_hash
 from agentscan.gateway.config import GatewaySettings
 from agentscan.gateway.errors import GatewayError
@@ -823,15 +824,15 @@ def test_runtime_rejects_store_scope_mismatch(tmp_path) -> None:
         writer_id=settings.writer_id,
     )
     store.acquire_writer_lease()
-    try:
-        with pytest.raises(ValueError, match="store scope does not match gateway settings"):
-            GatewayRuntime(
-                settings=settings,
-                bundle=make_bundle({"delete_customer_record": delete_entry()}),
-                store=store,
-                index=IdempotencyIndex(),
-                upstream=FakeUpstream((delete_tool(),)),
-                catalog=ToolCatalog("crm-mcp"),
-            )
-    finally:
-        store.close()
+    with (
+        closing(store),
+        pytest.raises(ValueError, match="store scope does not match gateway settings"),
+    ):
+        GatewayRuntime(
+            settings=settings,
+            bundle=make_bundle({"delete_customer_record": delete_entry()}),
+            store=store,
+            index=IdempotencyIndex(),
+            upstream=FakeUpstream((delete_tool(),)),
+            catalog=ToolCatalog("crm-mcp"),
+        )

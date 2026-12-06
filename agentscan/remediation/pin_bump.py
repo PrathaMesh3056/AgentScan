@@ -9,6 +9,7 @@ import re
 from pathlib import Path
 
 from agentscan.core.models import Finding
+from agentscan.guard.path import canonical_root
 from agentscan.remediation.models import FixAction
 from agentscan.remediation.paths import contained_path
 
@@ -74,6 +75,7 @@ def _bump_pyproject_toml(content: str, pkg: str, fix: str) -> str:
 
 def plan_pin_bumps(findings: list[Finding], root_path: Path) -> list[FixAction]:
     """Scan root_path for requirements manifests and generate pin_bump FixActions."""
+    root_path = canonical_root(root_path)
     sc001_findings = [f for f in findings if f.attack_id == "SC-001"]
     if not sc001_findings or not root_path.exists():
         return []

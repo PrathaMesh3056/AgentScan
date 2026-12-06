@@ -2,23 +2,25 @@
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
-from agentscan.guard.path import CanonicalPathGuard, PathSecurityError
+from agentscan.guard.path import CanonicalPathGuard, PathSecurityError, canonical_root
 
 
 def contained_path(root: Path, requested: str | Path) -> Path:
     """Resolve beneath a trusted root, rejecting links on the requested path."""
-    root = root.resolve(strict=True)
+    root = canonical_root(root)
     guard = CanonicalPathGuard(root)
     path = Path(requested)
     if not path.is_absolute():
         path = (root.parent if root.is_file() else root) / path
+    # Compare the lexical absolute path with the canonical result so every
+    # symlink or junction in the requested chain is rejected, even when it
+    # still points inside the root. Planning and application must address the
+    # exact same file.
+    lexical_path = os.path.abspath(os.fspath(path))
     resolved = guard.resolve_safe(path)
-    # Reject even in-root links so planning and application address the same file.
-    for part in (path, *path.parents):
-        if part == root or part == root.parent:
-            break
-        if part.is_symlink() or (hasattr(part, "is_junction") and part.is_junction()):
-            raise PathSecurityError(f"Remediation paths must not contain links: {part}")
+    if os.path.normcase(lexical_path) != os.path.normcase(os.fspath(resolved)):
+        raise PathSecurityError(f"Remediation paths must not contain links: {lexical_path}")
     return resolved

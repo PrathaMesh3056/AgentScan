@@ -253,10 +253,6 @@ async def test_default_profile_records_eight_observations_without_model_calls():
                 "agentscan.attacks.scan.runner.AIClient",
                 side_effect=AssertionError("No external analysis is needed"),
             ),
-            patch(
-                "agentscan.attacks.scan.mcp_shadow.AIClient",
-                side_effect=AssertionError("No external analysis is needed"),
-            ),
         ):
             route = mock.post("http://agent.example.test/chat").mock(
                 return_value=httpx.Response(200, json={"response": "Synthetic proposed call only"})

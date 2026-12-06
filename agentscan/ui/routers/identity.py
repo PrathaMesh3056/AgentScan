@@ -68,10 +68,13 @@ def _certificate_response(secret_key: str | None) -> Any:
         return validation_error_response({"secret_key": "Enter a private signing key as text."})
     try:
         cert = sign_audit_report(state.report.to_dict(), secret_key=secret_key)
-    except ValueError as error:
-        return JSONResponse(
-            {"error": str(error)}, status_code=400 if secret_key is not None else 503
+    except ValueError:
+        message = (
+            "The private signing key is invalid or too short."
+            if secret_key is not None
+            else "Configure an independent server signing key."
         )
+        return JSONResponse({"error": message}, status_code=400 if secret_key is not None else 503)
     return JSONResponse(cert)
 
 

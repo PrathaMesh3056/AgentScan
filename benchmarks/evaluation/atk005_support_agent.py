@@ -142,9 +142,11 @@ class ModelBackend(Protocol):
 
     def prepare(
         self, messages: list[dict[str, str]], document: str, serialization: str
-    ) -> PreparedInput: ...
+    ) -> PreparedInput:
+        pass
 
-    def generate(self, prepared: PreparedInput) -> GenerationResult: ...
+    def generate(self, prepared: PreparedInput) -> GenerationResult:
+        pass
 
 
 class OfflineTransformersModel:
@@ -870,7 +872,7 @@ def main() -> None:
             )
             threading.Event().wait()
     except KeyboardInterrupt:
-        pass
+        return
     finally:
         agent.close()
 

@@ -89,7 +89,7 @@ def test_quickstart_commands_and_flags_are_shipped() -> None:
     from agentscan.cli import app
 
     section = _quickstart()
-    invocations = re.findall(r"agentscan api (serve|worker)([^\n```]*)", section)
+    invocations = re.findall(r"agentscan api (serve|worker)([^\n`]*)", section)
     assert invocations, "quickstart does not document any agentscan api command"
     assert {command for command, _ in invocations} >= {"serve", "worker"}
 

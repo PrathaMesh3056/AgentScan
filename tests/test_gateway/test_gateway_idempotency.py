@@ -1,11 +1,12 @@
 from __future__ import annotations
 
 import hashlib
+from contextlib import closing
 from datetime import UTC, datetime, timedelta
 
 import pytest
 
-import agentscan.gateway.idempotency as idempotency_module
+from agentscan.gateway import idempotency as idempotency_module
 from agentscan.gateway.canonical import canonical_json
 from agentscan.gateway.idempotency import (
     IdempotencyAction,
@@ -681,7 +682,7 @@ def test_append_outcome_uses_the_trace_index_without_rebuilding_pairing(
     tmp_path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     store = make_store(tmp_path)
-    try:
+    with closing(store):
         decision = store.append(make_receipt())
 
         def fail_pairing(*args: object, **kwargs: object) -> None:
@@ -693,8 +694,6 @@ def test_append_outcome_uses_the_trace_index_without_rebuilding_pairing(
         )
         assert outcome.phase == "outcome"
         assert store.receipts_for_trace(decision.trace_id) == (decision, outcome)
-    finally:
-        store.close()
 
 
 def test_hash_error_messages_never_include_raw_key() -> None:

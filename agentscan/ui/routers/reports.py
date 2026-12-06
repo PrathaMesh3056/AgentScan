@@ -23,8 +23,6 @@ from agentscan.ui.status_labels import assess_guardrail_deployment, assess_manif
 
 router = APIRouter(tags=["reports"])
 
-_cached_attacks: list[dict[str, Any]] | None = None
-
 
 def _attack_catalog_response(attacks: list[dict[str, Any]]) -> JSONResponse:
     from agentscan.attacks.registry import registry
@@ -139,10 +137,6 @@ async def api_rbac(
 
 @router.get("/api/attacks")
 async def api_attacks() -> Any:
-    global _cached_attacks
-    if _cached_attacks is not None:
-        return _attack_catalog_response(_cached_attacks)
-
     from agentscan.attacks.registry import registry
 
     if not registry._loaded:
@@ -171,7 +165,6 @@ async def api_attacks() -> Any:
                 "description": doc,
             }
         )
-    _cached_attacks = modules_data
     return _attack_catalog_response(modules_data)
 
 

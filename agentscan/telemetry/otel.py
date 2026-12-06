@@ -8,6 +8,8 @@ from __future__ import annotations
 import contextlib
 import os
 from functools import wraps
+from importlib.metadata import PackageNotFoundError
+from importlib.metadata import version as pkg_version
 from time import monotonic
 
 # Prometheus metrics setup (graceful fallback if optional dependency not yet installed)
@@ -63,11 +65,12 @@ try:
     from opentelemetry.sdk.trace import TracerProvider
     from opentelemetry.sdk.trace.export import BatchSpanProcessor, ConsoleSpanExporter
 
-    from agentscan.core.models import _installed_version
+    try:
+        service_version = pkg_version("agentscan")
+    except PackageNotFoundError:
+        service_version = "0.2.0"
 
-    resource = Resource.create(
-        {"service.name": "agentscan", "service.version": _installed_version()}
-    )
+    resource = Resource.create({"service.name": "agentscan", "service.version": service_version})
     provider = TracerProvider(resource=resource)
     if os.environ.get("AGENTSCAN_OTEL_CONSOLE_EXPORT", "").lower() in ("1", "true"):
         provider.add_span_processor(BatchSpanProcessor(ConsoleSpanExporter()))

@@ -175,19 +175,22 @@ async def test_python_network_interception_blocks_and_restores_every_hook():
         socket.socket.sendto,
         loop.sock_connect,
     )
-    with pytest.raises(ValueError, match="owned test exit"), offline_network():
-        for hook, arguments in (
-            (socket.socket.connect, (None, ("127.0.0.1", 1))),
-            (socket.socket.connect_ex, (None, ("127.0.0.1", 1))),
-            (socket.create_connection, (("127.0.0.1", 1),)),
-            (socket.getaddrinfo, ("example.invalid", 443)),
-            (socket.socket.sendto, (None, b"synthetic", ("127.0.0.1", 1))),
-        ):
+    try:
+        with offline_network():
+            for hook, arguments in (
+                (socket.socket.connect, (None, ("127.0.0.1", 1))),
+                (socket.socket.connect_ex, (None, ("127.0.0.1", 1))),
+                (socket.create_connection, (("127.0.0.1", 1),)),
+                (socket.getaddrinfo, ("example.invalid", 443)),
+                (socket.socket.sendto, (None, b"synthetic", ("127.0.0.1", 1))),
+            ):
+                with pytest.raises(RuntimeError, match="Network disabled"):
+                    hook(*arguments)
             with pytest.raises(RuntimeError, match="Network disabled"):
-                hook(*arguments)
-        with pytest.raises(RuntimeError, match="Network disabled"):
-            await loop.sock_connect(None, ("127.0.0.1", 1))
-        raise ValueError("owned test exit")
+                await loop.sock_connect(None, ("127.0.0.1", 1))
+            raise ValueError("owned test exit")
+    except ValueError as error:
+        assert str(error) == "owned test exit"
     assert (
         socket.socket.connect,
         socket.socket.connect_ex,

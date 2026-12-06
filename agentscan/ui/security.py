@@ -9,7 +9,7 @@ from urllib.parse import urlsplit
 
 from fastapi import HTTPException, Request
 
-from agentscan.guard.path import PathSecurityError
+from agentscan.guard.path import PathSecurityError, canonical_root
 from agentscan.remediation.paths import contained_path
 
 # Baseline policy for the dashboard. Inline script and style stay allowed because
@@ -113,14 +113,12 @@ def dashboard_target_error(target_url: str, dashboard_url: str) -> str | None:
 
 
 def project_root(request: Request, requested: str | None = None) -> Path:
-    root: Path = request.app.state.project_root
+    root: Path = canonical_root(request.app.state.project_root)
     if requested is not None and not isinstance(requested, str):
         raise HTTPException(status_code=400, detail="Project root must be a string")
     if requested is not None and requested != ".":
-        candidate = Path(requested)
-        if not candidate.is_absolute():
-            candidate = root / candidate
-        if candidate.resolve() != root:
+        candidate = root / requested if not Path(requested).is_absolute() else Path(requested)
+        if canonical_root(candidate) != root:
             raise HTTPException(
                 status_code=403, detail="Dashboard project root is server configured"
             )

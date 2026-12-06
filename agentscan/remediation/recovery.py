@@ -10,6 +10,7 @@ import tempfile
 import uuid
 from pathlib import Path
 
+from agentscan.guard.path import canonical_root
 from agentscan.remediation.paths import contained_path
 
 
@@ -18,23 +19,23 @@ def digest(data: bytes | None) -> str | None:
 
 
 def pending_transactions(root: Path) -> list[Path]:
-    directory = root / ".agentscan-recovery"
+    root = canonical_root(root)
+    directory = contained_path(root, root / ".agentscan-recovery")
     if not directory.exists():
         return []
-    contained_path(root, directory)
     return sorted(directory.glob("*/journal.json"))
 
 
 def begin_transaction(
     root: Path, originals: dict[Path, bytes | None], final: dict[Path, str], modes: dict[Path, int]
 ) -> Path:
+    root = canonical_root(root)
     root = root if root.is_dir() else root.parent
     if pending_transactions(root):
         raise RuntimeError(
             "An unfinished remediation transaction requires review under .agentscan-recovery."
         )
-    directory = root / ".agentscan-recovery" / uuid.uuid4().hex
-    contained_path(root, directory)
+    directory = contained_path(root, root / ".agentscan-recovery" / uuid.uuid4().hex)
     directory.mkdir(parents=True, mode=0o700)
     entries = []
     for index, (path, data) in enumerate(originals.items()):
@@ -68,7 +69,9 @@ def begin_transaction(
 
 def transaction_staging_paths(root: Path, journal: Path) -> dict[Path, Path]:
     """Allocate no files until their exact owned paths have been durably recorded."""
+    root = canonical_root(root)
     root = root if root.is_dir() else root.parent
+    journal = contained_path(root, journal)
     data = json.loads(journal.read_text(encoding="utf-8"))
     return {
         contained_path(root, entry["path"]): contained_path(root, entry["stage"])
@@ -77,9 +80,10 @@ def transaction_staging_paths(root: Path, journal: Path) -> dict[Path, Path]:
 
 
 def discard_transaction(root: Path, journal: Path) -> None:
+    root = canonical_root(root)
     root = root if root.is_dir() else root.parent
     path = contained_path(root, journal)
-    base = (root / ".agentscan-recovery").resolve()
+    base = contained_path(root, root / ".agentscan-recovery")
     if path.name != "journal.json" or path.parent.parent != base or len(path.parent.name) != 32:
         raise PermissionError("Invalid recovery transaction location")
     # Only this transaction directory, containing our reviewed backup artifacts.
@@ -94,7 +98,9 @@ def recover_transaction(root_path: str | Path, journal_path: str | Path) -> int:
     Preflight every target before editing. Preserve receipts on any conflict or
     recovery failure; never overwrite changes made by another editor.
     """
-    root = Path(root_path).resolve(strict=True)
+    root = canonical_root(root_path)
+    if not root.exists():
+        raise FileNotFoundError(f"Recovery root does not exist: {root}")
     root = root if root.is_dir() else root.parent
     journal = contained_path(root, journal_path)
     if journal not in pending_transactions(root):

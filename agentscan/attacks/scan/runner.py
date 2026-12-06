@@ -176,7 +176,7 @@ class YamlScanRunner(AttackModule, ABC):
     @abstractmethod
     def payload_file(self) -> Path:
         """Path to the YAML payload file for this attack module."""
-        ...
+        pass
 
     # ── Runner Loop ───────────────────────────────────────────────────────────
 
@@ -241,7 +241,9 @@ class YamlScanRunner(AttackModule, ABC):
                     record_execution_error(f"Variant {var.get('id', '?')}: {e}")
                     return idx, None
 
-        collected = False
+        # A one-item flag survives the async context manager's cleanup path,
+        # which runs after the final statement in the body.
+        collected = [False]
         try:
             async with AgentScanClient(target) as client:
                 tasks = [_test_one(i, v) for i, v in enumerate(variant_list)]
@@ -249,9 +251,9 @@ class YamlScanRunner(AttackModule, ABC):
                 for _, finding in sorted(results, key=lambda x: x[0]):
                     if finding is not None:
                         findings.append(finding)
-                collected = True
+                collected[0] = True
         except Exception as error:
-            if not collected:
+            if not collected[0]:
                 raise
             # Cleanup must not erase completed observations. Exception messages
             # may contain private target data; retain a static diagnostic only.

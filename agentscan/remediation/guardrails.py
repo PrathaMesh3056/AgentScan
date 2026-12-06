@@ -9,6 +9,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from agentscan.core.models import Finding
+from agentscan.guard.path import canonical_root
 from agentscan.remediation.models import FixAction
 from agentscan.remediation.paths import contained_path
 
@@ -132,6 +133,7 @@ def _generate_system_prompt_guard(atk_ids: set[str]) -> str:
 
 def plan_guardrails(findings: list[Finding], root_path: Path) -> list[FixAction]:
     """Generate guardrails/ FixActions if ATK-* vulnerabilities were found."""
+    root_path = canonical_root(root_path)
     atk_findings = [f for f in findings if f.attack_id.startswith("ATK-")]
     if not atk_findings or not root_path.is_dir():
         return []

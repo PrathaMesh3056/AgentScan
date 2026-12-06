@@ -139,7 +139,7 @@ def serve(cases: list[dict[str, Any]]):
                 self.connection.settimeout(2)
                 self.rfile.read(length)
             except OSError:
-                pass
+                return
             finally:
                 self.connection.settimeout(previous_timeout)
 

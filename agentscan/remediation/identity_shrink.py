@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import Any
 
 from agentscan.core.models import Finding
+from agentscan.guard.path import canonical_root
 from agentscan.remediation.models import FixAction
 from agentscan.remediation.paths import contained_path
 
@@ -61,20 +62,18 @@ def _target_manifests_for_finding(
 
     if ref is not None:
         try:
-            if Path(ref).is_absolute():
-                target = Path(ref).resolve()
-            else:
-                target = contained_path(root_path, ref)
-        except Exception:
-            target = Path(ref)
+            target = contained_path(root_path, ref)
+        except (OSError, ValueError):
+            return []
         matched: list[Path] = []
         for mp in manifest_paths:
             try:
-                if mp.resolve() == target.resolve():
-                    matched.append(mp)
-                    continue
-            except Exception:
-                pass
+                same_file = mp.resolve() == target.resolve()
+            except (OSError, RuntimeError, ValueError):
+                same_file = False
+            if same_file:
+                matched.append(mp)
+                continue
             if mp.name == target.name:
                 matched.append(mp)
         return matched
@@ -180,6 +179,7 @@ def _shrink_mcp_config(config_path: Path) -> str | None:
 
 def plan_identity_shrinks(findings: list[Finding], root_path: Path) -> list[FixAction]:
     """Generate identity_shrink FixActions for ID-* and SC-020 findings."""
+    root_path = canonical_root(root_path)
     id_findings = [f for f in findings if f.attack_id.startswith("ID-") or f.attack_id == "SC-020"]
     if not id_findings or not root_path.exists():
         return []

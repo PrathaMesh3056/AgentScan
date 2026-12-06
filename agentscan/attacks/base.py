@@ -76,7 +76,7 @@ class AttackModule(ABC):
 
         Must be async. Never use blocking I/O inside run().
         """
-        ...
+        pass
 
     def is_applicable(self, target: Target) -> bool:
         """

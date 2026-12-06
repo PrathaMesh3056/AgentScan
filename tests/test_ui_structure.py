@@ -38,12 +38,12 @@ def test_page_routes_return_html(client: TestClient) -> None:
 def test_index_has_single_small_inline_script() -> None:
     html = INDEX_PATH.read_text(encoding="utf-8")
     inline_scripts = re.findall(
-        r"<script\b(?![^>]*\bsrc=)[^>]*>(.*?)</script>", html, re.DOTALL | re.IGNORECASE
+        r"<script\b(?![^>]*\bsrc=)[^>]*>(.*?)</script[^>]*>", html, re.DOTALL | re.IGNORECASE
     )
     assert len(inline_scripts) == 1
     # The full inline script element (including tags) stays small.
     full_match = re.search(
-        r"<script\b(?![^>]*\bsrc=)[^>]*>.*?</script>", html, re.DOTALL | re.IGNORECASE
+        r"<script\b(?![^>]*\bsrc=)[^>]*>.*?</script[^>]*>", html, re.DOTALL | re.IGNORECASE
     )
     assert full_match is not None
     assert len(full_match.group(0)) < 1000

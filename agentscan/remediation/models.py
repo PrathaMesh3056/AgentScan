@@ -11,6 +11,7 @@ from typing import TypedDict
 
 from pydantic import BaseModel, Field, PrivateAttr
 
+from agentscan.guard.path import canonical_root
 from agentscan.remediation.patch_text import repo_relative_path
 from agentscan.remediation.paths import contained_path
 
@@ -62,7 +63,9 @@ class FixPlan(BaseModel):
 
     def bind_root(self, root_path: str | Path) -> None:
         """Bind execution to an operator-selected root; never deserialize this authority."""
-        root = Path(root_path).resolve(strict=True)
+        root = canonical_root(root_path)
+        if not root.exists():
+            raise FileNotFoundError(f"Remediation root does not exist: {root}")
         if self._root_path is not None and self._root_path != root:
             raise PermissionError("Cannot change the project root of a bound remediation plan")
         for action in self.actions:
@@ -163,7 +166,7 @@ class FixPlan(BaseModel):
             for path, content in final.items():
                 path.parent.mkdir(parents=True, exist_ok=True)
                 contained_path(self._root_path, path)
-                temporary = staged[path]
+                temporary = contained_path(self._root_path, staged[path])
                 fd = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
                 with os.fdopen(fd, "wb") as stream:
                     stream.write(content.encode("utf-8"))
@@ -172,7 +175,8 @@ class FixPlan(BaseModel):
                 if path in modes:
                     temporary.chmod(modes[path])
             for path, temporary in staged.items():
-                contained_path(self._root_path, path)
+                path = contained_path(self._root_path, path)
+                temporary = contained_path(self._root_path, temporary)
                 current = path.read_bytes() if path.exists() else None
                 if current != originals[path]:
                     raise FixConflictError(f"File changed during remediation application: {path}")

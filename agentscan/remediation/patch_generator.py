@@ -8,6 +8,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
+from agentscan.guard.path import canonical_root
 from agentscan.remediation.models import FixPlan
 from agentscan.remediation.patch_text import repo_relative_path, unified_diff
 from agentscan.remediation.redaction import redact
@@ -25,7 +26,7 @@ def generate_unified_patch(plan: FixPlan, base_dir: Path | str | None = None) ->
     if not plan.actions:
         return ""
 
-    base_path = Path(base_dir).resolve() if base_dir is not None else plan.root_path
+    base_path = canonical_root(base_dir) if base_dir is not None else plan.root_path
     patch_chunks: list[str] = []
 
     for action in plan.actions:

@@ -35,6 +35,7 @@ from pathlib import Path
 
 from loguru import logger
 
+from agentscan.guard.path import canonical_root
 from agentscan.identity.models import AgentIdentity, ToolPermission
 from agentscan.supply_chain.coverage import collect_inputs, record_coverage
 
@@ -50,7 +51,7 @@ def load_manifests(path: str | Path, *, coverage: list[dict] | None = None) -> l
     Returns an empty list if the path has no manifest files. Raises
     FileNotFoundError only if `path` itself does not exist.
     """
-    root = Path(path)
+    root = canonical_root(path)
     if not root.exists():
         raise FileNotFoundError(f"Audit path does not exist: {root}")
 

@@ -37,3 +37,8 @@ Report signing requires an explicit or configured `AGENTSCAN_HMAC_KEY` of at lea
 ## Verification and reporting
 
 Boundary regressions are in `tests/test_containment_security.py`, `tests/test_ui_lifecycle.py`, `tests/guard/`, `tests/sandbox/`, and `tests/test_remediation/`. Record actual deployment/browser/provider checks separately with the versions and fixtures exercised. Use the repository's configured private security channel for issues; never publish real credentials or confidential target data in reproductions.
+
+## Static analysis and dependency monitoring
+
+CodeQL runs on every pull request and every push to `main` with the security-extended and security-and-quality query packs. Dependabot monitors the Python lockfile and GitHub Actions weekly. OpenSSF Scorecard runs on `main` and on a weekly schedule; findings that require repository-owner settings or hosted fuzzing infrastructure are dismissed with a recorded justification, and code-fixable findings are fixed instead of dismissed.
+

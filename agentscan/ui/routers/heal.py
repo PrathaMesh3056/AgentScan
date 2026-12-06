@@ -143,10 +143,11 @@ async def api_heal_server_simulate(request: Request, payload: dict[str, Any]) ->
         if error_response := fields.response():
             return error_response
         assert file is not None and evidence is not None
+        from agentscan.guard.path import canonical_root
         from agentscan.ui.security import project_path
 
         try:
-            file_path = project_path(request, file)
+            file_path = canonical_root(project_path(request, file))
         except HTTPException as error:
             return validation_error_response(
                 {"file": "Choose a file within the configured project."}, error.status_code
