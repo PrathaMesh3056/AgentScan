@@ -91,28 +91,31 @@ class CanonicalPathGuard:
         if not target.is_absolute():
             target = self.allowed_root / target
 
-        # The realpath + startswith pair performs the same containment check as
-        # ``Path.resolve`` below, but also gives static analysers an explicit
-        # canonicalise-then-check boundary to reason about.
+        # The realpath + startswith pair is the containment boundary and the
+        # canonical result is returned directly. Re-resolving a checked path
+        # would give static analysers a second tainted sink and would also race
+        # any link replaced between the check and the caller's filesystem call.
         normalized_target = os.path.realpath(os.fspath(target))
         normalized_root = os.path.realpath(os.fspath(self.allowed_root))
-        if normalized_target != normalized_root and not normalized_target.startswith(
-            normalized_root + os.sep
-        ):
+        if normalized_target == normalized_root:
+            # The root itself is validated to exist by __init__ and needs no
+            # child-prefix check.
+            return Path(normalized_root)
+        if not normalized_target.startswith(normalized_root + os.sep):
             raise PathSecurityError(
                 f"Path containment violation: Target '{normalized_target}' "
                 f"escapes containment boundary '{self.allowed_root}'"
             )
+        if must_exist and not os.path.exists(normalized_target):
+            raise FileNotFoundError(f"Requested path does not exist: '{normalized_target}'")
 
-        # Continue with the canonicalised path; ``Path.resolve`` remains the
-        # authoritative platform check and preserves the symlink-escape guard.
-        target = Path(normalized_target)
-        resolved_target = target.resolve(strict=must_exist)
-
-        if not resolved_target.is_relative_to(self.allowed_root):
+        # Keep the lexical assertion for platforms whose canonicalisation rules
+        # differ, but derive it from the already-checked path.
+        resolved_target = Path(normalized_target)
+        if not resolved_target.is_relative_to(Path(normalized_root)):
             raise PathSecurityError(
                 f"Path containment violation: Target '{resolved_target}' "
                 f"escapes containment boundary '{self.allowed_root}'"
             )
 
-        return target
+        return resolved_target

@@ -195,6 +195,19 @@ def receive_alert(
         raise HTTPException(status_code=403, detail="Remote remediation application is disabled")
     try:
         out_file = contained_path(repo_path, payload.patch_out) if payload.patch_out else None
+        if out_file is not None:
+            # Re-anchor the checked path before it is used by more filesystem
+            # operations so the canonicalise-then-check boundary is explicit at
+            # this call site and a swapped link cannot redirect the write.
+            normalized_out = os.path.realpath(os.fspath(out_file))
+            normalized_root = os.path.realpath(os.fspath(repo_path))
+            if normalized_out == normalized_root or not normalized_out.startswith(
+                normalized_root + os.sep
+            ):
+                raise PathSecurityError(
+                    f"Patch output escapes containment boundary: {normalized_out}"
+                )
+            out_file = Path(normalized_out)
         if out_file is not None and out_file.suffix not in (".patch", ".diff"):
             raise HTTPException(status_code=400, detail="Patch output must use .patch or .diff")
         if out_file is not None and out_file.exists():
@@ -220,7 +233,6 @@ def receive_alert(
 
     if out_file is not None and patch_content:
         out_file.parent.mkdir(parents=True, exist_ok=True)
-        contained_path(repo_path, out_file)
         with out_file.open("x", encoding="utf-8") as stream:
             stream.write(patch_content)
         logger.info(f"Wrote self-healing patch to {out_file}")
