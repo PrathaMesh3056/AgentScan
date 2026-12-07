@@ -97,9 +97,11 @@ class CanonicalPathGuard:
         # any link replaced between the check and the caller's filesystem call.
         normalized_target = os.path.realpath(os.fspath(target))
         normalized_root = os.path.realpath(os.fspath(self.allowed_root))
-        if normalized_target != normalized_root and not normalized_target.startswith(
-            normalized_root + os.sep
-        ):
+        if normalized_target == normalized_root:
+            # The root itself is validated to exist by __init__ and needs no
+            # child-prefix check.
+            return Path(normalized_root)
+        if not normalized_target.startswith(normalized_root + os.sep):
             raise PathSecurityError(
                 f"Path containment violation: Target '{normalized_target}' "
                 f"escapes containment boundary '{self.allowed_root}'"
