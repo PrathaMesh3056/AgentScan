@@ -43,7 +43,16 @@ from agentscan._cli._shared import (  # noqa: E402, F401
 # Tests patch "agentscan.cli.run_scan_multi" — must stay importable from here.
 from agentscan.core.runner import run_scan_multi  # noqa: E402, F401
 
-__all__ = ["run_scan_multi"]
+__all__ = [
+    "_confirm_exploit_mode",
+    "_fail_on_should_exit",
+    "_format_ssp_class",
+    "api_app",
+    "app",
+    "console",
+    "run_scan_multi",
+    "write_report",
+]
 
 if __name__ == "__main__":
     app()

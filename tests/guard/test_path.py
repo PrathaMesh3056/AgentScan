@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import time
 from pathlib import Path
 from unittest.mock import patch
@@ -76,7 +77,14 @@ def test_symlink_escape_detected(tmp_path: Path) -> None:
         pass  # Windows unprivileged environment; verified via mock below
 
     # 2. Deterministic mock verification across all platforms
-    with patch.object(Path, "resolve", return_value=secret):
+    real_realpath = os.path.realpath
+
+    def simulated_link(value: str | os.PathLike[str]) -> str:
+        if os.path.basename(os.fspath(value)) == "simulated_symlink.txt":
+            return str(secret)
+        return real_realpath(value)
+
+    with patch("agentscan.guard.path.os.path.realpath", side_effect=simulated_link):
         with pytest.raises(PathSecurityError) as exc_info:
             guard.resolve_safe("simulated_symlink.txt")
         assert "escapes containment boundary" in str(exc_info.value)

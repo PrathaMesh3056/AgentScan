@@ -40,7 +40,7 @@ _LOG_LEVELS = frozenset({"TRACE", "DEBUG", "INFO", "SUCCESS", "WARNING", "ERROR"
 _log_handler_id: int | None = None
 
 # These module-level helpers are part of the CLI's cross-module contract.
-__all__ = ["_SEVERITY_COLOURS", "_log_handler_id"]
+__all__ = ["_SEVERITY_COLOURS", "_log_handler_id", "console"]
 
 
 def _configure_logging() -> str:
