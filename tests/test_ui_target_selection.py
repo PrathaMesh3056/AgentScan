@@ -147,12 +147,19 @@ def test_unknown_dashboard_endpoint_has_readable_error(dashboard_client):
     assert response.json()["error"] == "Not Found"
 
 
-async def test_attack_catalog_cache_retains_setup_failures_and_redacts_tokens(monkeypatch):
+async def test_attack_catalog_retains_setup_failures_and_redacts_tokens(monkeypatch):
     from agentscan.attacks.registry import registry
     from agentscan.ui.routers import reports
 
-    modules = [{"attack_id": "fixture", "modes": ["SCAN"]}]
-    monkeypatch.setattr(reports, "_cached_attacks", modules)
+    class FixtureModule:
+        attack_id = "fixture"
+        attack_name = "Fixture module"
+        owasp_id = "LLM01"
+        supported_modes = ["SCAN"]
+        __doc__ = "Fixture module."
+
+    monkeypatch.setattr(registry, "_loaded", True)
+    monkeypatch.setattr(registry, "get_all", lambda: [FixtureModule()])
     token = "synthetic-authentication-token-12345"
     monkeypatch.setattr(
         registry,
@@ -161,7 +168,7 @@ async def test_attack_catalog_cache_retains_setup_failures_and_redacts_tokens(mo
     )
     data = json.loads((await reports.api_attacks()).body)
     assert data["count"] == 1
-    assert data["attacks"] == modules
+    assert data["attacks"][0]["attack_id"] == "fixture"
     assert data["load_errors_count"] == 1
     assert len(data["load_errors"]) == 1
     assert token not in data["load_errors"][0]["error"]
