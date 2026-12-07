@@ -53,7 +53,10 @@ class ContainerSandbox(SandboxBase):
             res = subprocess.run(
                 ["docker", "info"],
                 capture_output=True,
-                timeout=3.0,
+                # Hosted runners and laptops can take longer than a few seconds
+                # to answer while a cold daemon starts; a false negative here
+                # would silently skip the real isolation boundary.
+                timeout=10.0,
                 check=False,
             )
             return res.returncode == 0

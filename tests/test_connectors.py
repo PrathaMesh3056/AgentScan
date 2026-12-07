@@ -248,6 +248,9 @@ async def test_browser_connector_drives_widget(tmp_path: Path) -> None:
         send_selector="#send",
         response_selector=".bot",
         settle_ms=200,
+        # The fixture has no completion marker; it appends a complete bubble.
+        # Opt into the documented text-stability heuristic explicitly.
+        allow_unverified_completion=True,
     )
     # Target.url is a placeholder (http-validated); the browser navigates to cfg.url.
     target = Target(url="http://widget.local/", browser=cfg)

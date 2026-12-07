@@ -51,6 +51,7 @@ def test_container_sandbox_is_available() -> None:
     ):
         mock_run.return_value.returncode = 0
         assert sandbox.is_available() is True
+        assert mock_run.call_args.kwargs["timeout"] >= 10.0
 
         mock_run.return_value.returncode = 1
         assert sandbox.is_available() is False
