@@ -22,7 +22,12 @@ from agentscan.core.factuality import FactualityBaseline, unique_json_object
 from agentscan.core.mcp_inventory import McpInventoryBaseline
 from agentscan.core.models import Framework, ScanMode, Target
 from agentscan.ui.state import SCAN_RUNNING, event_bus, state
-from agentscan.ui.validation import Fields, model_field_errors, validation_error_response
+from agentscan.ui.validation import (
+    Fields,
+    analysis_error_message,
+    model_field_errors,
+    validation_error_response,
+)
 
 router = APIRouter(tags=["scan"])
 
@@ -278,7 +283,7 @@ async def api_start_scan(payload: dict[str, Any]) -> Any:
                     target_obj.analysis_mode, target_obj.data_classification, selected
                 )
     except AIClientError as error:
-        return validation_error_response({"analysis_mode": str(error)})
+        return validation_error_response({"analysis_mode": analysis_error_message(error)})
 
     scan_id = str(uuid.uuid4())
     # Keep the previous report visible until this scan produces a new terminal report.

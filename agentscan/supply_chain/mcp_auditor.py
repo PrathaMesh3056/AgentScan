@@ -10,6 +10,7 @@ from urllib.parse import urlsplit
 from loguru import logger
 
 from agentscan.core.models import Finding, Severity
+from agentscan.guard.path import canonical_root
 from agentscan.identity.permission_mapper import load_dangerous_keywords
 from agentscan.supply_chain.coverage import collect_inputs, record_coverage
 
@@ -154,7 +155,7 @@ def scan_mcp_configs(path: str, *, coverage: list[dict] | None = None) -> tuple[
     client declarations are supported; commands and environment values are
     never executed, logged or included in findings.
     """
-    root = Path(path)
+    root = canonical_root(path)
     issues: list[str] = []
     patterns = ("*.mcp.json", "mcp.json", "mcp_config.json", "claude_desktop_config.json")
     ignored = {".git", ".venv", "venv", "node_modules", "__pycache__", ".test-tmp"}

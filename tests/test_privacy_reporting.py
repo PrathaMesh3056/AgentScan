@@ -154,6 +154,7 @@ async def test_body_limit_rejects_chunked_oversize_and_slow_clients():
             if chunks:
                 return {"type": "http.request", "body": chunks.pop(0), "more_body": True}
             await asyncio.sleep(1)
+            return None
 
         async def send(message, sent=sent):
             sent.append(message)

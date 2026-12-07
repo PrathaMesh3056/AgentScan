@@ -34,8 +34,6 @@ from agentscan._cli import api_app, app, console  # noqa: F401, E402
 # Tests and other code import these directly from agentscan.cli, so we keep
 # them available here.
 from agentscan._cli._shared import (  # noqa: E402, F401
-    _SEVERITY_COLOURS,
-    _SEVERITY_ORDER,
     _confirm_exploit_mode,
     _fail_on_should_exit,
     _format_ssp_class,
@@ -44,6 +42,8 @@ from agentscan._cli._shared import (  # noqa: E402, F401
 
 # Tests patch "agentscan.cli.run_scan_multi" — must stay importable from here.
 from agentscan.core.runner import run_scan_multi  # noqa: E402, F401
+
+__all__ = ["run_scan_multi"]
 
 if __name__ == "__main__":
     app()

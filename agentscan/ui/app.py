@@ -31,6 +31,8 @@ from agentscan.ui.state import (  # noqa: F401
     state,
 )
 
+__all__ = ["EventBus", "UiState", "event_bus"]
+
 # Single source of truth for dashboard page routes.
 PAGE_ROUTES: tuple[str, ...] = (
     "/",

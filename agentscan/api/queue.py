@@ -67,10 +67,10 @@ async def ensure_consumer_groups() -> None:
 def _decode_job(fields: dict[str, str]) -> dict[str, Any]:
     try:
         decoded = json.loads(fields.get("payload", ""))
-        if isinstance(decoded, dict):
-            return decoded
     except (ValueError, TypeError):
-        pass
+        decoded = None
+    if isinstance(decoded, dict):
+        return decoded
     return {"_invalid_payload": fields.get("payload", "")[:4096]}
 
 

@@ -135,7 +135,8 @@ async def test_live_submit_worker_persist_fetch_and_redelivery(live_services, mo
         response = await client.post("/scans", json={"target_url": "http://agent.test/chat"})
         assert response.status_code == 202
         scan_id = response.json()["scan_id"]
-        assert (await client.delete(f"/scans/{scan_id}")).status_code == 409
+        delete_running = await client.delete(f"/scans/{scan_id}")
+        assert delete_running.status_code == 409
         delivery = await queue.claim_job("live-worker", streams=[queue.STREAM_NORMAL], block_ms=0)
         assert delivery[2]["scan_id"] == scan_id
         await worker._run_one_job(*delivery)
@@ -149,7 +150,8 @@ async def test_live_submit_worker_persist_fetch_and_redelivery(live_services, mo
         assert (await live_services.xpending(queue.STREAM_NORMAL, queue.CONSUMER_GROUP))[
             "pending"
         ] == 0
-        assert (await client.delete(f"/scans/{scan_id}")).status_code == 204
+        delete_done = await client.delete(f"/scans/{scan_id}")
+        assert delete_done.status_code == 204
 
 
 async def test_live_failed_persistence_leaves_pending_then_recovers(live_services, monkeypatch):
@@ -205,7 +207,6 @@ async def test_live_bounded_retry_exhaustion_is_durable(live_services):
 
 
 async def test_live_real_runner_against_owned_refusal_fixture(live_services, monkeypatch):
-    import json
     import threading
     from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 

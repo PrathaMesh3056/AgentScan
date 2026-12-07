@@ -12,11 +12,12 @@ import ipaddress
 import json
 import sys
 from dataclasses import dataclass
-from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
 
 from loguru import logger
+
+from agentscan.guard.path import canonical_root
 
 # Configure stdio logging only when actually starting this server, not on import.
 
@@ -346,7 +347,7 @@ def handle_audit(args: dict[str, Any]) -> str:
     result = run.payload()
     result.update(
         {
-            "audit_path": str(Path(path_str).resolve()),
+            "audit_path": str(canonical_root(path_str)),
             "checks_run": run.total_checks,
             "findings_count": len(run.findings),
             "findings": [
@@ -569,13 +570,36 @@ def process_jsonrpc_message(
                     ]
                 },
             }
-        except Exception as e:
+        except ValueError:
             return {
                 "jsonrpc": "2.0",
                 "id": req_id,
                 "result": {
                     "isError": True,
-                    "content": [{"type": "text", "text": f"Error executing tool {tool_name}: {e}"}],
+                    "content": [
+                        {
+                            "type": "text",
+                            "text": (
+                                f"Error executing tool {tool_name}: the request was rejected "
+                                "by server policy or validation."
+                            ),
+                        }
+                    ],
+                },
+            }
+        except Exception:
+            logger.exception("MCP tool execution failed: {}", tool_name)
+            return {
+                "jsonrpc": "2.0",
+                "id": req_id,
+                "result": {
+                    "isError": True,
+                    "content": [
+                        {
+                            "type": "text",
+                            "text": f"Error executing tool {tool_name}: internal error.",
+                        }
+                    ],
                 },
             }
 

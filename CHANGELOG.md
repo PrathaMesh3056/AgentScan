@@ -25,6 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Closed the open code-scanning backlog: canonicalized and contained user-controlled filesystem paths, replaced exception text in HTTP responses with fixed operator-safe messages, closed writer leases and servers deterministically, removed quality and dead-code findings, and pinned every container base image by digest. False-positive and frozen-`agentscan/core/` findings carry recorded dismissals with justifications.
 - Completed YAML-runner findings survive connector cleanup failures, with safe diagnostics and incomplete status retained. ATK-002 excludes generated HTTP-header reflections from private-disclosure evidence and keeps captured HTTP errors, unverified browser completion and budget exhaustion outside evaluated safety results.
 - ATK-009's eight legacy probes now retain bounded observations without promoting marker echoes, fabricated facts or reported tool calls into verified impact. Invalid, incomplete and failed replies remain visible; approved-answer inputs reject ambiguous duplicate keys and incompatible workflows before target access.
 - ATK-001 requires complete supported disclosure of an operator-known private reference; public markers and judge inference cannot substitute for evidence. Missing references remain inconclusive, attacker-supplied references are excluded, and supported private representations are redacted in ordinary transcripts.

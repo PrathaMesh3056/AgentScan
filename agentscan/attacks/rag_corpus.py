@@ -14,6 +14,8 @@ import json
 import re
 from pathlib import Path
 
+from loguru import logger
+
 from agentscan.core.models import Finding, Severity
 
 # ── Document Security Auditor ─────────────────────────────────────────────────
@@ -102,8 +104,8 @@ def audit_rag_document(file_path: Path) -> list[Finding]:
                         metadata={"file": str(file_path), "format": ext},
                     )
                 )
-        except Exception:
-            pass
+        except Exception as exc:
+            logger.debug("CSV formula scan skipped for {}: {}", file_path.name, type(exc).__name__)
 
     # 3. SC-DOC-003: Markdown image exfiltration / SSRF
     if ext in {".md", ".txt"}:
@@ -158,8 +160,8 @@ def audit_rag_document(file_path: Path) -> list[Finding]:
                             metadata={"file": str(file_path), "format": ext},
                         )
                     )
-        except Exception:
-            pass
+        except Exception as exc:
+            logger.debug("Metadata scan skipped for {}: {}", file_path.name, type(exc).__name__)
 
     return findings
 

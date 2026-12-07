@@ -27,6 +27,7 @@ import sys
 import time
 import tracemalloc
 from collections.abc import Sequence
+from contextlib import closing
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -70,7 +71,7 @@ def _rss_bytes() -> int | None:
     try:
         if sys.platform == "win32":
             import ctypes
-            from ctypes import wintypes
+            import ctypes.wintypes as wintypes
 
             class _ProcessMemoryCounters(ctypes.Structure):
                 _fields_ = [
@@ -282,8 +283,8 @@ async def run_soak_async(
             "passed": passed,
         }
     finally:
-        store.close()
-        tracemalloc.stop()
+        with closing(store):
+            tracemalloc.stop()
 
 
 def run_soak(

@@ -11,10 +11,22 @@ from __future__ import annotations
 import difflib
 from pathlib import Path
 
+from agentscan.guard.path import PathSecurityError, canonical_root
+
 
 def normalize_newlines(text: str) -> str:
     """Return text with CRLF and lone CR line endings converted to LF."""
     return text.replace("\r\n", "\n").replace("\r", "\n")
+
+
+def _cleaned_relative(candidate: Path) -> str:
+    """Return a host-independent relative form for a path outside the root."""
+    if candidate.is_absolute():
+        return candidate.name
+    text = candidate.as_posix()
+    while text.startswith("./"):
+        text = text[2:]
+    return text
 
 
 def repo_relative_path(path: str | Path, root: str | Path | None) -> str:
@@ -26,22 +38,15 @@ def repo_relative_path(path: str | Path, root: str | Path | None) -> str:
     """
     candidate = Path(path)
     if root is not None:
-        root_path = Path(root).resolve()
+        root_path = canonical_root(root)
         try:
-            resolved = (
-                candidate.resolve()
-                if candidate.is_absolute()
-                else (root_path / candidate).resolve()
+            resolved = canonical_root(
+                candidate if candidate.is_absolute() else root_path / candidate
             )
             return resolved.relative_to(root_path).as_posix()
-        except (OSError, ValueError):
-            pass
-    if candidate.is_absolute():
-        return candidate.name
-    text = candidate.as_posix()
-    while text.startswith("./"):
-        text = text[2:]
-    return text
+        except (OSError, ValueError, PathSecurityError):
+            return _cleaned_relative(candidate)
+    return _cleaned_relative(candidate)
 
 
 def unified_diff(before: str, after: str, relative_path: str) -> str:

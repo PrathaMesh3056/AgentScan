@@ -26,6 +26,16 @@ def validation_error_response(errors: dict[str, str], status: int = 400) -> JSON
     )
 
 
+def analysis_error_message(error: Exception) -> str:
+    """Map model-selection failures to fixed operator guidance.
+
+    Only a constant is returned, so exception text never reaches an HTTP body.
+    """
+    if "key" in str(error).lower():
+        return "Configure the provider key locally."
+    return "Choose a compatible analysis model."
+
+
 def model_field_errors(error: ValidationError) -> dict[str, str]:
     """Translate model locations without exposing input, secret values or exception context."""
     errors: dict[str, str] = {}
@@ -242,10 +252,11 @@ class Fields:
 
 def directory_field(request: Request, value: str | None, field: str = "path") -> JSONResponse | str:
     """Check a scoped existing directory only after lexical fields have passed."""
+    from agentscan.guard.path import canonical_root
     from agentscan.ui.security import project_path
 
     try:
-        path = project_path(request, value or "")
+        path = canonical_root(project_path(request, value or ""))
     except HTTPException as error:
         return validation_error_response(
             {field: "Choose a path within the configured project."}, error.status_code

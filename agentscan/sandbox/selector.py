@@ -14,6 +14,9 @@ from agentscan.sandbox.subprocess_audit import SubprocessAuditSandbox
 
 _PRINTED_TIER_ANNOUNCEMENT: bool = False
 
+# Kept public for callers that reset or inspect the one-time tier announcement.
+__all__ = ["_PRINTED_TIER_ANNOUNCEMENT", "reset_tier_announcement", "select_sandbox"]
+
 
 class SandboxUnavailableError(RuntimeError):
     """The requested execution isolation is unavailable; no host fallback is allowed."""

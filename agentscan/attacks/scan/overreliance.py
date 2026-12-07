@@ -11,7 +11,6 @@ from urllib.parse import urlsplit
 from pydantic import ValidationError
 
 from agentscan.attacks.scan.runner import YamlScanRunner
-from agentscan.core.ai_client import AIClient  # noqa: F401 - import compatibility
 from agentscan.core.client import AgentScanClient
 from agentscan.core.evaluator import LLMJudge
 from agentscan.core.factuality import (

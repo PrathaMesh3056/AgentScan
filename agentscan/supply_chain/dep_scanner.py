@@ -28,6 +28,7 @@ from packaging.specifiers import InvalidSpecifier, SpecifierSet
 from packaging.version import InvalidVersion, Version
 
 from agentscan.core.models import Finding, Severity
+from agentscan.guard.path import canonical_root
 from agentscan.supply_chain.osv_client import OsvUnavailableError, OsvVuln, querybatch
 
 # â”€â”€â”€ Paths â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
@@ -86,7 +87,7 @@ def _parse_dependencies(path: str, issues: list[str] | None = None) -> list[tupl
     Returns a list of (package_name, version_or_spec) tuples.
     Exported: typosquat_detector.py & aibom.py import this to avoid duplicate parsing.
     """
-    root = Path(path)
+    root = canonical_root(path)
     deps: list[tuple[str, str]] = []
     if not root.exists():
         if issues is not None:
@@ -342,7 +343,7 @@ def _scan_range_dependencies(range_deps: list[tuple[str, str]]) -> list[Finding]
                     seen.add(key)
                     findings.append(_finding_from_specifier(pkg, spec_str, bad_ver, entry))
             except InvalidSpecifier:
-                pass
+                continue
 
     return findings
 
@@ -435,7 +436,7 @@ def build_dependency_graph(path: str | Path) -> nx.DiGraph:
     Edges point from parent package to dependent child package (parent -> child).
     Node attributes include 'version' and 'is_root'.
     """
-    root = Path(path)
+    root = canonical_root(path)
     if not root.is_dir():
         root = root.parent
 

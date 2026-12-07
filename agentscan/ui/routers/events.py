@@ -45,7 +45,7 @@ async def api_events(limit: int | None = Query(default=None, ge=1, le=10000)) ->
                 except TimeoutError:
                     yield ": keep-alive\n\n"
         except asyncio.CancelledError:
-            pass
+            return
         finally:
             event_bus.unsubscribe(q)
 

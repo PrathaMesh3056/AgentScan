@@ -39,6 +39,9 @@ rich_utils.MAX_WIDTH = max(_configured_width, 100)
 _LOG_LEVELS = frozenset({"TRACE", "DEBUG", "INFO", "SUCCESS", "WARNING", "ERROR", "CRITICAL"})
 _log_handler_id: int | None = None
 
+# These module-level helpers are part of the CLI's cross-module contract.
+__all__ = ["_SEVERITY_COLOURS", "_log_handler_id"]
+
 
 def _configure_logging() -> str:
     global _log_handler_id
@@ -279,8 +282,8 @@ def _stdin_is_interactive() -> bool:
         return True
     try:
         import ctypes
+        import ctypes.wintypes as wintypes
         import msvcrt
-        from ctypes import wintypes
 
         kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)  # type: ignore[attr-defined]
         get_console_mode = kernel32.GetConsoleMode

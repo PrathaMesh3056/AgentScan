@@ -367,7 +367,6 @@ def fix(
         raise typer.BadParameter(f"Fix target does not exist: {target}")
 
     findings: list[Finding] = []
-    root_path = target
     if target.is_file() and target.suffix == ".json":
         data = load_json_file(target, role="Report file", expected=dict)
         raw_findings = data.get("findings", [])

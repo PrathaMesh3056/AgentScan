@@ -125,7 +125,6 @@ class ContainerSandbox(SandboxBase):
         t0 = time.perf_counter()
 
         cid: str | None = None
-        exit_code = 1
         stdout = ""
         stderr = ""
         diff: list[dict[str, str]] = []

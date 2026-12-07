@@ -51,7 +51,7 @@ class _Handler(BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(payload)
         except (BrokenPipeError, ConnectionAbortedError, ConnectionResetError):
-            pass
+            return
 
     def log_message(self, *args: object) -> None:
         return

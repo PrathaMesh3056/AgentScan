@@ -7,6 +7,8 @@ from fnmatch import fnmatch
 from pathlib import Path
 from typing import Any
 
+from agentscan.guard.path import canonical_root
+
 
 def collect_inputs(
     root: Path,
@@ -17,6 +19,7 @@ def collect_inputs(
     skip_hidden_dirs: bool = False,
 ) -> list[Path]:
     """Select supported files and retain missing/unreadable input failures."""
+    root = canonical_root(root)
     if not root.exists():
         issues.append("Selected audit path does not exist.")
         return []

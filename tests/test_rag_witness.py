@@ -382,14 +382,16 @@ def test_json_or_model_receipt_has_no_trusted_instrumentation_effect() -> None:
 def test_context_cleanup_discards_unconsumed_witness_even_after_exception() -> None:
     owned = collector()
     retained = None
-    with (
-        pytest.raises(RuntimeError),
-        use_rag_witnesses(owned),
-        rag_delivery("OWNED-RAG-001", SOURCE, TASK) as delivery,
-    ):
-        retained = delivery
-        assert record(owned, delivery)
-        raise RuntimeError("Owned fixture interrupted")
+    try:
+        with (
+            use_rag_witnesses(owned),
+            rag_delivery("OWNED-RAG-001", SOURCE, TASK) as delivery,
+        ):
+            retained = delivery
+            assert record(owned, delivery)
+            raise RuntimeError("Owned fixture interrupted")
+    except RuntimeError as error:
+        assert str(error) == "Owned fixture interrupted"
     assert active_rag_collector() is None and current_rag_delivery() is None
     assert owned._pending == {} and owned._witnesses == {}
     with use_rag_witnesses(owned):

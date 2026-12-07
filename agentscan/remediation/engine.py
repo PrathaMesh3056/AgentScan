@@ -7,6 +7,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from agentscan.core.models import Finding
+from agentscan.guard.path import canonical_root
 from agentscan.remediation.ast_patch import plan_ast_patches
 from agentscan.remediation.guardrails import plan_guardrails
 from agentscan.remediation.identity_shrink import plan_identity_shrinks
@@ -19,7 +20,7 @@ class RemediationEngine:
     """Plans and applies remediation actions for AgentScan findings."""
 
     def __init__(self, root_path: str | Path) -> None:
-        self.root_path = Path(root_path).resolve()
+        self.root_path = canonical_root(root_path)
 
     def plan(
         self,

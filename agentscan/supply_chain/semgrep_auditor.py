@@ -16,6 +16,7 @@ from typing import Any
 import yaml
 
 from agentscan.core.models import Finding, Severity
+from agentscan.guard.path import canonical_root
 from agentscan.supply_chain.coverage import record_coverage
 
 _SEVERITY_MAP: dict[str, Severity] = {
@@ -100,7 +101,7 @@ def scan_semgrep(
             return findings, checks
         return [], 0
 
-    target = Path(path)
+    target = canonical_root(path)
     if not target.exists():
         return unavailable("Selected audit path does not exist.")
     rules = Path(rules_path) if rules_path is not None else default_rules_path()
@@ -119,7 +120,7 @@ def scan_semgrep(
     binary = semgrep_bin or shutil.which("semgrep")
     if not binary:
         return unavailable("Semgrep is not installed.", fallback=True)
-    cmd = [binary, "--config", str(rules), "--json", "--quiet", str(target)]
+    cmd = [binary, "--config", str(rules), "--json", "--quiet", "--", str(target)]
     try:
         completed = subprocess.run(cmd, capture_output=True, text=True, timeout=180, check=False)
     except (OSError, subprocess.TimeoutExpired) as exc:

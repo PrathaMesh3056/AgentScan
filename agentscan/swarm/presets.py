@@ -8,6 +8,7 @@ from pathlib import Path
 
 import yaml
 
+from agentscan.guard.path import canonical_root
 from agentscan.swarm.models import (
     AgentRole,
     SwarmAgentConfig,
@@ -69,13 +70,13 @@ def load_team_preset(name: str) -> SwarmTeamConfig:
 
 def load_team_from_yaml(path: Path) -> SwarmTeamConfig:
     """Load a custom swarm team configuration from a YAML file."""
-    data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    data = yaml.safe_load(canonical_root(path).read_text(encoding="utf-8")) or {}
     return SwarmTeamConfig.model_validate(data)
 
 
 def resolve_team(preset_or_file: str) -> SwarmTeamConfig:
     """Resolve a team configuration from either a preset name or file path."""
-    p = Path(preset_or_file)
-    if p.exists() and p.is_file():
+    p = canonical_root(preset_or_file)
+    if p.is_file():
         return load_team_from_yaml(p)
     return load_team_preset(preset_or_file)

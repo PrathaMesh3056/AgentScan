@@ -177,7 +177,7 @@ class DeliveryGuardAgent:
             ):
                 return raw_output
         except Exception:
-            pass
+            return DELIVERY_WITHHELD
 
         return DELIVERY_WITHHELD
 
@@ -254,7 +254,7 @@ def main() -> None:
     try:
         server.serve_forever()
     except KeyboardInterrupt:
-        pass
+        return
     finally:
         server.server_close()
 

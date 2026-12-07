@@ -114,6 +114,26 @@ def test_nonexistent_allowed_root_raises_error(tmp_path: Path) -> None:
     assert "does not exist" in str(exc_info.value)
 
 
+def test_contained_path_rejects_in_root_symlink(tmp_path: Path) -> None:
+    """Remediation must not plan against one path and write through another."""
+    from agentscan.remediation.paths import contained_path
+
+    root = tmp_path / "root"
+    root.mkdir()
+    real = root / "real.txt"
+    real.write_text("owned", encoding="utf-8")
+    assert contained_path(root, "real.txt") == real
+
+    link = root / "link.txt"
+    try:
+        link.symlink_to(real)
+    except OSError:
+        pytest.skip("symlink creation is unavailable in this environment")
+
+    with pytest.raises(PathSecurityError, match="must not contain links"):
+        contained_path(root, "link.txt")
+
+
 @pytest.mark.slow
 def test_resolve_safe_latency_under_1ms_100_consecutive_calls(tmp_path: Path) -> None:
     """
