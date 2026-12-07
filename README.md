@@ -11,6 +11,10 @@
 
 AgentScan is an open-source security scanner for prompt injection, jailbreaks, tool misuse, and other risks in LLM applications and AI agents.
 
+- **Offline-first:** deterministic scans and static audits need no provider key, Redis, Docker, or PyTorch.
+- **Evidence-first:** selected/evaluated counts, module errors, and recorded evidence stay visible; incomplete coverage is not silently converted into a clean result.
+- **Agent-native:** HTTP, captured cURL, browser, WebSocket, MCP, and local source/dependency targets, with SARIF and a composite GitHub Action for CI.
+
 [![CI](https://github.com/PrathaMesh3056/AgentScan/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/PrathaMesh3056/AgentScan/actions/workflows/ci.yml) [![CodeQL](https://github.com/PrathaMesh3056/AgentScan/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/PrathaMesh3056/AgentScan/actions/workflows/codeql.yml) [![Docs](https://img.shields.io/badge/Docs-Start%20here-0B7285)](docs/START_HERE.md)
 
 [![Status: Experimental](https://img.shields.io/badge/Status-Experimental-9A6700)](ROADMAP.md) [![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)](pyproject.toml) [![Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-176E46)](LICENSE)
@@ -66,6 +70,9 @@ python -m agentscan.cli ui
 ```
 
 </details>
+
+> [!WARNING]
+> The `agentscan` name on PyPI belongs to an unrelated project. Do not run `pip install agentscan` expecting this scanner. Use the source install above until this repository publishes a release under a distinct distribution name.
 
 ### Choose a first workflow
 
@@ -178,6 +185,7 @@ For a live agent, start the service first, then set `command: scan` and the appr
 | [Data policy](docs/DATA_POLICY.md) — analysis modes and data handling | [REST API](docs/api.md) — optional service, task queue and streaming |
 | [Threat model](docs/threat_model.md) — assumptions and detection boundaries | [DEEP mode](docs/deep_mode.md) — optional neural diagnostics and prerequisites |
 | [Benchmark methodology](docs/benchmarks.md) — reproducibility and limits | [Comparison guide](docs/comparison.md) — technical comparison with related tools |
+| [Wiki](https://github.com/PrathaMesh3056/AgentScan/wiki) — quick start, offline demo and FAQ | [Release readiness](docs/RELEASE_READINESS.md) — evidence and operator gates |
 | [Contributing](CONTRIBUTING.md) — development and new modules | [Roadmap](ROADMAP.md) — completed milestones and planned work |
 
 Detailed use cases and function inventories may also exist locally in `internal_docs/diagrams/`. That Git-ignored working folder is not part of the published repository or package; the public architecture guide is linked above.

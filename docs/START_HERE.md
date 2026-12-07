@@ -4,10 +4,9 @@ Use this guide to start the dashboard, run terminal workflows and understand eve
 
 ## 1. Start the local dashboard
 
-You need Python **3.12+** and `uv`. On this Windows workspace, open PowerShell and run:
+You need Python **3.12+** and `uv`. Run these commands from the repository root:
 
 ```powershell
-Set-Location D:\prathamesh\AgentScan
 uv sync --frozen --no-dev --extra ui
 uv run --no-sync python -m agentscan.cli ui
 ```
