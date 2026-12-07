@@ -36,10 +36,11 @@ Security tools in the generative AI ecosystem generally operate at one of three 
 
 AgentScan focuses primarily on the **Agentic Runtime Layer** and the **AI Software Supply Chain Layer**.
 
-### 2. Definition of "Coverage"
-When AgentScan references coverage of the **OWASP Top 10 for LLM Applications (2025)**:
-- It refers to the presence of dedicated, automated test modules and behavioral verification heuristics mapped to each of the 10 defined risk categories (e.g., LLM01: Prompt Injection through LLM10: Unbounded Consumption).
-- **Important Qualification**: Automated heuristic coverage does not represent a mathematical guarantee of immunity against novel, human-crafted zero-day prompt engineering attacks. Automated scanning serves as a rigorous regression gate and attack surface audit, and should be paired with defense-in-depth architectural controls.
+### 2. Definition of "coverage"
+When AgentScan references the **OWASP Top 10 for LLM Applications (2025)**:
+- It means at least one authored check references the category. Standard SCAN/EXPLOIT modules reference LLM01, LLM02, and LLM05–LLM10; the optional DEEP profile adds LLM04 (trojan/suffix probing); supply-chain audit checks (dependencies, config, frameworks, typosquatting, Semgrep) add LLM03.
+- A mapping is not complete category coverage. Depth differs by category, some checks are static or operate on declared configuration, and DEEP requires optional local-model extras.
+- Automated checks are a regression gate and attack-surface audit, not a guarantee against novel attacks. Pair them with defense-in-depth architectural controls.
 
 ### 3. Capability Classification Legend
 - **`[Automated / Native]`**: The capability is built directly into the CLI tool and executes without requiring custom script authoring or external orchestration pipelines.
@@ -55,7 +56,7 @@ When AgentScan references coverage of the **OWASP Top 10 for LLM Applications (2
 | :--- | :---: | :---: | :---: | :---: | :---: |
 | **Primary domain** | Agent runtime security | Foundation-model safety | Prompt quality and CI evals | Red-team SDK | Software composition (SCA) |
 | **Evaluation scope** | Agent, tools, memory, MCP | Raw model completions | Prompts and text completions | Multi-turn conversations | Packages and containers |
-| **OWASP LLM Top 10 (2025) mapping** | Yes — modules mapped to 10 categories* | Partial — model-relevant subset | Partial — prompt-relevant subset | Partial — requires custom scripts | No — non-AI CVEs only |
+| **OWASP LLM Top 10 (2025) mapping** | Partial — 8 categories in SCAN/EXPLOIT; DEEP adds LLM04; audits add LLM03* | Partial — model-relevant subset | Partial — prompt-relevant subset | Partial — requires custom scripts | No — non-AI CVEs only |
 | **Active tool-misuse probes** | Yes — authored probes; effect evidence depends on the target | No — text completion only | No — text completion only | Partial — custom scripts | No — not applicable |
 | **Multi-turn attack scripts** | Yes — authored PAIR/Crescendo profiles | No | Partial — plugin required | Yes — SDK | No — not applicable |
 | **MCP catalog and declared permission audit** | Yes — static/declared comparison | No | No | No | No — not applicable |
@@ -67,7 +68,7 @@ When AgentScan references coverage of the **OWASP Top 10 for LLM Applications (2
 | **Local dashboard** | Yes — local FastAPI UI | No — CLI/JSON | Partial — web portal/cloud | No — CLI/Jupyter | Partial — cloud SaaS portal |
 | **External LLM requirement** | None for deterministic scans; optional for DEEP/local analysis | GPU recommended | LLM API keys for many evals | Azure/cloud for many workflows | None |
 
-\* Mapping means an authored module references the category. It does not establish complete category coverage, detector accuracy, or immunity to novel attacks. Counts depend on installed extras; run `python -m agentscan.cli list-attacks` for the installed set.
+\* Mapping means an authored check references the category. It does not establish complete category coverage, depth, detector accuracy, or immunity to novel attacks. Counts depend on installed extras; run `python -m agentscan.cli list-attacks` for the installed attack set.
 
 ---
 
