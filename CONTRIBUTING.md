@@ -8,6 +8,8 @@ Thank you for your interest in contributing to **AgentScan**! Whether you are wr
 
 All contributors are expected to adhere to our [Code of Conduct](CODE_OF_CONDUCT.md). Please treat others with respect and professionalism.
 
+Project decision-making and release authority are documented in [GOVERNANCE.md](GOVERNANCE.md) and [MAINTAINERS.md](MAINTAINERS.md).
+
 ---
 
 ## Getting Started

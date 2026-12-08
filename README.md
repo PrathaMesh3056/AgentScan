@@ -17,7 +17,7 @@ AgentScan is an open-source security scanner for prompt injection, jailbreaks, t
 
 [![CI](https://github.com/PrathaMesh3056/AgentScan/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/PrathaMesh3056/AgentScan/actions/workflows/ci.yml) [![CodeQL](https://github.com/PrathaMesh3056/AgentScan/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/PrathaMesh3056/AgentScan/actions/workflows/codeql.yml) [![Docs](https://img.shields.io/badge/Docs-Start%20here-0B7285)](docs/START_HERE.md)
 
-[![Status: Experimental](https://img.shields.io/badge/Status-Experimental-9A6700)](ROADMAP.md) [![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)](pyproject.toml) [![Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-176E46)](LICENSE)
+[![Status: Beta](https://img.shields.io/badge/Status-Beta-9A6700)](ROADMAP.md) [![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)](pyproject.toml) [![Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-176E46)](LICENSE) [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/PrathaMesh3056/AgentScan/badge)](https://securityscorecards.dev/viewer/?uri=github.com/PrathaMesh3056/AgentScan)
 
 [Get started](#quick-start) · [Watch the video](#product-video) · [Explore the dashboard](#inside-the-dashboard) · [Read the docs](#documentation)
 
@@ -156,10 +156,10 @@ jobs:
   audit:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Run AgentScan static audit
-        uses: PrathaMesh3056/AgentScan@main
+        uses: PrathaMesh3056/AgentScan@v0.2.0
         with:
           command: audit
           path: .
@@ -167,12 +167,12 @@ jobs:
           sarif-output: agentscan-results.sarif
 
       - name: Upload SARIF
-        uses: github/codeql-action/upload-sarif@v3
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4
         with:
           sarif_file: agentscan-results.sarif
 ```
 
-For a live agent, start the service first, then set `command: scan` and the appropriate `target-url`. See the [manual](docs/AgentScan_Manual.md) and [`action.yml`](action.yml) for the complete input list. Pin reviewed action revisions when adopting this example in a production workflow.
+For a live agent, start the service first, then set `command: scan` and the appropriate `target-url`. See the [manual](docs/AgentScan_Manual.md) and [`action.yml`](action.yml) for the complete input list. The `v0.2.0` tag is created only after the release gates pass; until then, replace it with the full commit SHA you reviewed. Do not use `@main` in a production workflow.
 
 </details>
 
@@ -187,12 +187,15 @@ For a live agent, start the service first, then set `command: scan` and the appr
 | [Benchmark methodology](docs/benchmarks.md) — reproducibility and limits | [Comparison guide](docs/comparison.md) — technical comparison with related tools |
 | [Wiki](https://github.com/PrathaMesh3056/AgentScan/wiki) — quick start, offline demo and FAQ | [Release readiness](docs/RELEASE_READINESS.md) — evidence and operator gates |
 | [Contributing](CONTRIBUTING.md) — development and new modules | [Roadmap](ROADMAP.md) — completed milestones and planned work |
+| [Governance](GOVERNANCE.md) — decision process and release authority | [Maintainers](MAINTAINERS.md) — current maintainer and bus-factor note |
 
 Detailed use cases and function inventories may also exist locally in `internal_docs/diagrams/`. That Git-ignored working folder is not part of the published repository or package; the public architecture guide is linked above.
 
 ## Status, responsible use and contributing
 
-AgentScan is **experimental software in active development**. Interfaces and report formats may change before a stable release. Use findings as evidence for further review, with the scope and limits of the selected checks in mind.
+AgentScan is **beta software in active development**. Detection modules remain experimental, and interfaces and report formats may change before a stable release. Use findings as evidence for further review, with the scope and limits of the selected checks in mind.
+
+CI covers Linux and Windows on Python 3.12 and 3.13. macOS and Python 3.14 are not part of the required matrix, so treat them as untested until they are added.
 
 Only assess systems you own or have explicit permission to test. To report a vulnerability in AgentScan itself, follow the [security policy](SECURITY.md).
 

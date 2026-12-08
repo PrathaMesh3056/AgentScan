@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import re
+import subprocess
 from functools import cache
 from pathlib import Path
 
@@ -209,3 +210,26 @@ def test_install_docs_do_not_install_the_unrelated_pypi_package() -> None:
         )
     readiness = (ROOT / "docs" / "RELEASE_READINESS.md").read_text(encoding="utf-8")
     assert "agentscan-ai" in readiness
+
+
+def test_no_tracked_markdown_installs_the_unrelated_agentscan_distribution() -> None:
+    result = subprocess.run(
+        ["git", "ls-files", "-z", "*.md"],
+        cwd=ROOT,
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    install = re.compile(r"(?:python -m )?pip install\s+['\"]?agentscan(?:\[[^\]]+\])?['\"]?\s*$")
+    tool_install = re.compile(r"(?:uv tool install|uvx)\s+agentscan\s*$")
+    for entry in result.stdout.split("\0"):
+        if not entry:
+            continue
+        doc = ROOT / entry
+        for command in _logical_commands(doc):
+            assert not install.search(command), (
+                f"{entry} installs the unrelated PyPI package: {command}"
+            )
+            assert not tool_install.search(command), (
+                f"{entry} installs the unrelated PyPI package: {command}"
+            )

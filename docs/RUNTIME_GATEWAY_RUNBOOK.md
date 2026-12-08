@@ -16,8 +16,7 @@ the dashboard.
 ### Host
 
 - Python 3.12 (the project requires `>=3.12`).
-- The gateway extra: `uv sync --locked --extra gateway` (or
-  `pip install 'agentscan[gateway]'`).
+- The gateway extra: `uv sync --locked --extra gateway`.
 - A local filesystem receipt directory with working `fsync` and no network
   share. The gateway fsyncs the WAL and JSONL before returning from a durable
   append; a filesystem that lies about durability weakens the audit claim.

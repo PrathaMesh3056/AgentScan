@@ -1,17 +1,19 @@
 # AgentScan
 
-> Open-source security scanner and adversarial red-teaming engine for AI agents. Fires attack batteries across live endpoints (HTTP, WebSockets, MCP, Playwright browser), statically audits agent supply chains and identity permissions, and probes neural activations for latent injection corroboration.
+> Open-source security scanner and authorized adversarial testing toolkit for AI agents. Fires bounded attack batteries across live endpoints (HTTP, WebSockets, MCP, Playwright browser), statically audits agent supply chains and identity permissions, and optionally probes neural activations for latent injection corroboration.
+
+AgentScan is beta software. Detection modules are experimental, and results are evidence for review rather than a production-readiness or accuracy certification. See the [README](README.md) and [release readiness](docs/RELEASE_READINESS.md) for scope and limits.
 
 ## Core Capabilities
 
 - **Automated AI Red-Teaming**: Multi-turn adaptive jailbreaks (PAIR, Crescendo), LLM-as-a-Judge semantic grading, and OWASP LLM Top 10 automated test suites.
-- **Active Exploit Proofs**: Live verification of system prompt exfiltration, unauthorized tool invocation, memory poisoning, cross-agent prompt injection, and credential harvesting.
-- **Neural Activation Probing (DEEP Mode)**: PyTorch-powered latent hidden-state displacement ($L_2$ and cosine shifts) vs. calibrated benign baselines, attention entropy analysis, and suffix trojan detection.
+- **Authorized Exploit Proofs**: Consent-gated verification of system prompt exfiltration, unauthorized tool invocation, memory poisoning, cross-agent prompt injection, and credential harvesting.
+- **Neural Activation Probing (DEEP Mode)**: Optional PyTorch-powered latent hidden-state displacement ($L_2$ and cosine shifts) vs. calibrated benign baselines, attention entropy analysis, and suffix trojan detection.
 - **AI Supply-Chain & Static Auditing**: OSV.dev live CVE intelligence, unsafe model serialization checks (`torch.load`, pickle), hardcoded secret detection, typosquatting guards, and CycloneDX 1.6 AIBOM generation.
-- **Zero-Trust Identity & MCP RBAC**: NetworkX multi-hop privilege escalation graph analysis across agent manifests and MCP server configurations.
-- **Self-Healing Remediation**: Automated AST code patching, dependency version bumping, and NeMo Guardrail policy generation (`agentscan fix`).
+- **Identity and MCP RBAC Analysis**: NetworkX multi-hop privilege escalation graph analysis across agent manifests and MCP server configurations.
+- **Remediation Preview and Apply**: Automated AST code patching, dependency version bumping, and NeMo Guardrail policy generation (`agentscan fix`).
 - **Universal Connectors**: HTTP JSON, curl replay templates with SSE streaming, headless Playwright browser automation, MCP stdio/SSE, and raw WebSockets.
-- **Interactive UI & Enterprise Reporting**: Real-time web dashboard (`agentscan ui`), styled HTML reports, vector PDF reports, and SARIF export for GitHub Code Scanning.
+- **Interactive Dashboard and Reporting**: Real-time web dashboard (`agentscan ui`), styled HTML reports, vector PDF reports, and SARIF export for GitHub Code Scanning.
 
 ## Quick CLI Reference
 
@@ -37,10 +39,13 @@ uv run agentscan ui --report report.json
 
 ## Documentation & Key Files
 
-- [Full LLM Context (llms-full.txt)](file:///d:/prathamesh/AgentScan/llms-full.txt): Complete technical specification, schema definitions, and CLI flag dictionary.
-- [Project Manual](file:///d:/prathamesh/AgentScan/docs/AgentScan_Manual.md): In-depth guide to AgentScan internals, architecture, and threat modeling.
-- [DEEP Mode Neural Probing](file:///d:/prathamesh/AgentScan/docs/deep_mode.md): Theoretical foundation and mathematical formulas for neural activation analysis.
-- [Module Status Matrix](file:///d:/prathamesh/AgentScan/docs/module_matrix.md): Exhaustive breakdown of all 24 engineering modules and milestone deliverables.
-- [Core Models](file:///d:/prathamesh/AgentScan/agentscan/core/models.py): Canonical Pydantic v2 schemas (`Target`, `Finding`, `ScanReport`, `Severity`, `ScanMode`).
-- [Attack Module Contract](file:///d:/prathamesh/AgentScan/agentscan/attacks/base.py): Base class for authoring custom attack modules.
-- [GitHub Action Specification](file:///d:/prathamesh/AgentScan/action.yml): CI/CD composite action definition for automated pull request security gating.
+- [Full LLM Context](llms-full.txt): Extended technical context, schemas, and CLI reference.
+- [Start Here](docs/START_HERE.md): Installation, target setup, and first workflows.
+- [Project Manual](docs/AgentScan_Manual.md): Commands, connectors, configuration, architecture, and limits.
+- [DEEP Mode Neural Probing](docs/deep_mode.md): Optional neural diagnostics and prerequisites.
+- [Module Status Matrix](docs/module_matrix.md): Current engineering modules and milestone status.
+- [Core Models](agentscan/core/models.py): Canonical Pydantic v2 schemas (`Target`, `Finding`, `ScanReport`, `Severity`, `ScanMode`).
+- [Attack Module Contract](agentscan/attacks/base.py): Base class for authoring custom attack modules.
+- [GitHub Action Specification](action.yml): Composite action definition for CI security gating.
+- [Security Policy](SECURITY.md): Private vulnerability reporting and supported versions.
+- [Release Readiness](docs/RELEASE_READINESS.md): Current release gates and historical verification evidence.
