@@ -109,9 +109,9 @@ Commands used for verification:
 
 ```powershell
 $env:PYTHONDONTWRITEBYTECODE='1'
-& 'D:\prathamesh\AgentScan-gw-impl\.venv\Scripts\python.exe' -m pytest tests/test_docs_qa041.py -q -p no:cacheprovider --basetemp C:\Users\prath\.deepai-code\scratch\2026-11-24-so-dont-touch-this-issue-c82a4f9a\qa41-bt
-& 'D:\prathamesh\AgentScan-gw-impl\.venv\Scripts\python.exe' -m ruff check tests/test_docs_qa041.py
-& 'D:\prathamesh\AgentScan-gw-impl\.venv\Scripts\python.exe' -m ruff format --check tests/test_docs_qa041.py
+& python -m pytest tests/test_docs_qa041.py -q -p no:cacheprovider --basetemp <temp>\qa41-bt
+& python -m ruff check tests/test_docs_qa041.py
+& python -m ruff format --check tests/test_docs_qa041.py
 ```
 
 Evidence discipline: the tests prove document/code agreement. They do not prove

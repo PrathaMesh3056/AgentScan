@@ -258,7 +258,7 @@ New `.github/workflows/scheduled-soak.yml`:
 ## 9. Implementation record
 
 Everything below ran in this checkout with the project interpreter
-(`D:\prathamesh\AgentScan-gw-impl\.venv\Scripts\python.exe`, i.e. `python -m pytest ...`)
+(`python`, i.e. `python -m pytest ...`)
 and a per-run `--basetemp` outside the repository.
 
 ### 9.1 Clock seam (QA-017)
