@@ -160,13 +160,94 @@ def test_release_uses_validation_artifact_without_rebuilding():
     ci, release = WORKFLOWS["ci"], WORKFLOWS["release"]
     assert ci["jobs"]["validation"]["uses"] == release["jobs"]["validation"]["uses"]
     publish = release["jobs"]["publish"]
-    assert publish["needs"] == "validation"
+    assert publish["needs"] == ["validation", "verify"]
     assert publish["environment"] == "pypi"
-    assert publish["permissions"] == {"id-token": "write", "contents": "write"}
+    assert publish["permissions"] == {
+        "id-token": "write",
+        "contents": "write",
+        "attestations": "write",
+    }
     assert all("run" not in step for step in publish["steps"])
-    download = publish["steps"][0]
-    assert download["uses"].startswith("actions/download-artifact@")
+    steps = publish["steps"]
+    download = next(
+        step for step in steps if step.get("uses", "").startswith("actions/download-artifact@")
+    )
     assert download["with"]["name"] == "agentscan-distributions-3.12"
+    checkout = next(
+        index
+        for index, step in enumerate(steps)
+        if step.get("uses", "").startswith("actions/checkout@")
+    )
+    # Checkout cleans untracked files, so it must not run after the artifact download.
+    assert checkout < steps.index(download)
+
+
+def test_release_requires_annotated_tag_matching_version_on_main():
+    release = WORKFLOWS["release"]
+    assert release["concurrency"] == {
+        "group": "release",
+        "cancel-in-progress": "false",
+    }
+    verify = release["jobs"]["verify"]
+    assert verify["permissions"] == {"contents": "read"}
+    assert all("run" not in step for step in release["jobs"]["publish"]["steps"])
+    step = next(step for step in verify["steps"] if "run" in step)
+    source = step["run"]
+    assert "git cat-file -t" in source
+    assert '"tag"' in source
+    assert "^{commit}" in source
+    assert "git merge-base --is-ancestor" in source
+    assert "origin/main" in source
+    assert "tomllib" in source
+    assert "RELEASE_TAG" in step["env"]
+    assert "${{" not in source
+
+
+def test_every_checkout_drops_persisted_credentials():
+    for name, workflow in WORKFLOWS.items():
+        for job in workflow["jobs"].values():
+            for step in job.get("steps", []):
+                if step.get("uses", "").startswith("actions/checkout@"):
+                    assert step["with"]["persist-credentials"] == "false", name
+
+
+def test_release_publishes_sbom_and_provenance_attestations():
+    publish = WORKFLOWS["release"]["jobs"]["publish"]
+    attestations = [
+        step
+        for step in publish["steps"]
+        if step.get("uses", "").startswith("actions/attest-build-provenance@")
+    ]
+    assert [step["with"]["subject-path"] for step in attestations] == [
+        "dist/*",
+        "agentscan.spdx.json",
+    ]
+
+    sbom = next(
+        step for step in publish["steps"] if step.get("uses", "").startswith("anchore/sbom-action@")
+    )
+    assert sbom["with"]["format"] == "spdx-json"
+    assert sbom["with"]["output-file"].endswith(".spdx.json")
+    assert sbom["with"]["upload-release-assets"] == "false"
+    assert sbom["with"]["dependency-snapshot"] == "false"
+
+    release = next(step for step in publish["steps"] if step.get("name") == "Create GitHub Release")
+    assert "dist/*" in release["with"]["files"]
+    assert "agentscan.spdx.json" in release["with"]["files"]
+
+    pypi = next(step for step in publish["steps"] if step.get("name") == "Publish to PyPI")
+    assert pypi["with"]["attestations"] == "true"
+
+
+def test_validation_gates_workflows_with_actionlint_and_distributions_with_twine():
+    steps = WORKFLOWS["validate"]["jobs"]["test"]["steps"]
+    actionlint = next(step for step in steps if step.get("name") == "Lint GitHub Actions workflows")
+    assert "actionlint-py==1.7.12.25" in actionlint["run"]
+    twine = next(
+        step for step in steps if step.get("name") == "Validate distribution metadata with twine"
+    )
+    assert "twine==7.0.0" in twine["run"]
+    assert "twine check dist/*" in twine["run"]
 
 
 def test_audit_is_a_required_lock_export_gate():
