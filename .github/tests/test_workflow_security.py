@@ -249,3 +249,19 @@ def test_bash_helpers_pass_syntax_check(path):
     assert BASH is not None
     result = subprocess.run([BASH, "-n", path], cwd=ROOT, capture_output=True, timeout=15)
     assert result.returncode == 0, result.stderr
+
+
+def test_readme_action_example_pins_agent_scan_and_external_actions():
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    start = readme.index("on: [pull_request]")
+    block_start = readme.rindex("```", 0, start) + 3
+    block_end = readme.index("```", start)
+    block = readme[block_start:block_end]
+    uses = re.findall(r"^\s*uses:\s*(\S+)", block, re.MULTILINE)
+    assert uses
+    for action in uses:
+        if action.startswith("PrathaMesh3056/AgentScan@"):
+            assert re.search(r"@v\d+\.\d+\.\d+$", action), action
+        else:
+            assert re.search(r"@[0-9a-f]{40}$", action), action
+    assert "PrathaMesh3056/AgentScan@main" not in readme

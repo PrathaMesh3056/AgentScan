@@ -34,6 +34,7 @@ _PRIVATE_PARTS = {
 _PRIVATE_SUFFIXES = {".pem", ".key", ".p12", ".pfx", ".pyc"}
 _REQUIRED_RUNTIME = {
     "agentscan/__init__.py",
+    "agentscan/py.typed",
     "agentscan/cli.py",
     "agentscan/reporting/templates/scan_report.html.j2",
     "agentscan/identity/policies/roles.yaml",

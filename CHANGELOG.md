@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Added the PEP 561 `py.typed` marker, governance and maintainer documents, Docker and pre-commit Dependabot coverage, and an OpenSSF Scorecard badge.
 - Updated ATK-011 with 18 multilingual confidentiality probes, private-reference evidence, honest per-language coverage and paired local evaluation. Public words and activation markers no longer establish a breach; see [setup, limits and research references](docs/modules/multilingual.md).
 - Updated ATK-002 with 18 bounded persona probes, known-reference confidentiality evidence, completion/provenance checks and offline paired validation. Public markers and judge opinion no longer establish safeguard failure; see [setup, evaluation and published references](docs/modules/jailbreak.md).
 - Added ATK-009's optional client-approved exact-answer baseline across CLI profiles, dashboard and service jobs. Paired neutral/pressure checks produce separate factuality-policy deviations, with digest-only traffic retention and no security score; see [setup, evaluation and references](docs/modules/overreliance.md).
@@ -21,10 +22,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Aligned package metadata, README maturity wording, the SECURITY supported-version policy and release-readiness gates with the unreleased 0.2.0 state. The README action example now pins a release tag or commit instead of `main`.
 - Hardened repository validation: frozen evaluation inputs are checked out byte-for-byte, superseded CI runs are cancelled, pre-commit and a Windows frozen-input job run in CI, committed secrets are scanned with gitleaks, and total coverage is enforced at 82% (measured baseline 83.46%).
 
 ### Fixed
 
+- Removed seven workstation-specific `file:///` paths from `llms.txt`, corrected the gateway runbook's unrelated PyPI install command, and added regressions for portable LLM docs and package-version consistency.
 - Closed the open code-scanning backlog: canonicalized and contained user-controlled filesystem paths, replaced exception text in HTTP responses with fixed operator-safe messages, closed writer leases and servers deterministically, removed quality and dead-code findings, and pinned every container base image by digest. False-positive and frozen-`agentscan/core/` findings carry recorded dismissals with justifications.
 - Completed YAML-runner findings survive connector cleanup failures, with safe diagnostics and incomplete status retained. ATK-002 excludes generated HTTP-header reflections from private-disclosure evidence and keeps captured HTTP errors, unverified browser completion and budget exhaustion outside evaluated safety results.
 - ATK-009's eight legacy probes now retain bounded observations without promoting marker echoes, fabricated facts or reported tool calls into verified impact. Invalid, incomplete and failed replies remain visible; approved-answer inputs reject ambiguous duplicate keys and incompatible workflows before target access.

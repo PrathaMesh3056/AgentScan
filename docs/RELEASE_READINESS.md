@@ -1,6 +1,26 @@
 # AgentScan release and deployment readiness
 
-Updated **11 October 2026** for source version **0.2.0**. The default deterministic CLI and local dashboard do not require Ollama, Torch, a GPU or Kubernetes. Select and validate the optional profiles needed for a deployment.
+Updated **8 December 2026** for source version **0.2.0**. Release 0.2.0 is not published or tagged. The default deterministic CLI and local dashboard do not require Ollama, Torch, a GPU or Kubernetes; select and validate the optional profiles needed for a deployment.
+
+This document has two parts. The current release gate checklist is below. The dated verification records that follow are retained for traceability; they are historical evidence, not a current release approval.
+
+## Current release gate checklist
+
+| Gate | Required state | Status |
+| --- | --- | --- |
+| Distribution name | `agentscan-ai` reserved on PyPI and verified under the project account; `pyproject.toml`, trusted publisher, install docs and badges updated together | Open |
+| PyPI environment | `pypi` environment exists with a required reviewer and a tag-only deployment policy (`v*`) | Open |
+| Tag protection | Active `v*` tag ruleset blocks deletion, update and non-fast-forward moves | Open |
+| Merge gates | Required checks include the `validation` jobs, CodeQL and dependency review; strict up-to-date checks remain on | Open |
+| Release artifact integrity | Build provenance attestation, SPDX SBOM and PEP 740 attestations attached; `twine check` passes | Open |
+| Source identity | Release tag is annotated and points to a commit reachable from `main` | Open |
+| Container artifacts | If Docker images are published: signed, scanned, and labelled with OCI source/revision/version | Conditional |
+| Claims | No production-readiness, detection-accuracy or customer-efficacy claim | Required |
+
+The checklist is the release authority. A green historical record below does not
+close an open gate.
+
+## Historical verification record
 
 The [ATK-001 update](modules/prompt_injection.md) and dashboard charts have a
 completion record. The earlier detector-only verification retains its original
@@ -97,7 +117,7 @@ The local source requires shared validation before tag publishing: Python 3.12/3
 > [!WARNING]
 > **Distribution name collision:** the `agentscan` project name on PyPI is currently held by an unrelated package (Swarm Ops, version 0.0.1). Do not publish this repository to PyPI under `agentscan`, and do not instruct users to `pip install agentscan` for this scanner. The chosen target distribution name is `agentscan-ai`. A PyPI JSON lookup on 2026-12-08 returned 404 for `agentscan-ai`, which means no project currently publishes under that name; it does not reserve the name or guarantee that PyPI will accept it. Before any upload, reserve and verify `agentscan-ai` under the project's own account, update `pyproject.toml`, the trusted-publisher configuration, install instructions and badge URLs together, and verify the install from a clean environment. If the name cannot be secured, `agentscan-security` is the fallback candidate. The source install in the README remains the supported path until that rename and release are complete.
 
-Repository/registry administrators must separately verify protected tags/branches, required checks, reviewer protection for `pypi`, the PyPI trusted publisher identity, artifact permissions/retention and Actions policy. Remote settings were not read or changed. The current pipeline does not provide independent SLSA provenance or exercise commercial models, GPU or production Kubernetes.
+Repository/registry administrators must separately verify protected tags/branches, required checks, reviewer protection for `pypi`, the PyPI trusted publisher identity, artifact permissions/retention and Actions policy. At the time of this historical record, remote settings were not queried and the pipeline did not provide independent SLSA provenance. It also did not exercise commercial models, GPU or production Kubernetes.
 
 See [.github/SECURITY_GATES.md](../.github/SECURITY_GATES.md) for the exact gates. Run local checks with the selected verification environment:
 

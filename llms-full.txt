@@ -1,7 +1,7 @@
-# AgentScan — Full Machine-Readable Specification
+# AgentScan — Extended Machine-Readable Specification
 
 ## Project Essence
-AgentScan is an open-source, production-grade security scanner and automated red-teaming platform for AI agents. It applies offensive pentesting techniques directly to LLMs, autonomous agent loops, tool-calling APIs, and their supporting software supply chains.
+AgentScan is an open-source security scanner and authorized adversarial testing toolkit for AI agents. It applies consent-gated probes to LLMs, autonomous agent loops, tool-calling APIs, and their supporting software supply chains. It is beta software; detection modules are experimental, and results are evidence for review rather than a production-readiness or accuracy certification.
 
 ## Technical Architecture
 
@@ -30,7 +30,7 @@ Defined in `agentscan.core.models`:
 - LLM-as-a-Judge: Automated verification and scoring via LiteLLM (`evaluator.py`).
 - Neural Hidden-State Probing: Layerwise activation vector displacement, L2 distance, cosine shift against benign baseline noise floor (`Qwen/Qwen2.5-0.5B-Instruct`).
 - Supply Chain & AST Auditing: OSV.dev live API CVE querying, Python AST parsing for insecure calls (`torch.load`, `shell=True`), secret entropy regexes, and typosquatting edit distance.
-- Zero-Trust Identity: NetworkX directed graph analysis detecting privilege escalation paths across agent manifests and tool bindings.
+- Identity and MCP RBAC: NetworkX directed graph analysis detecting privilege escalation paths across agent manifests and tool bindings.
 
 ## CLI Commands Reference
 

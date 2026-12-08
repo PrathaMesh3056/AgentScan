@@ -46,6 +46,11 @@ def test_required_runtime_and_package_assets_pass(tmp_path, source):
     assert result["files_checked"] >= len(REQUIRED)
 
 
+def test_py_typed_marker_is_shipped():
+    assert (ROOT / "agentscan/py.typed").is_file()
+    assert "agentscan/py.typed" in REQUIRED
+
+
 @pytest.mark.parametrize("source", [False, True])
 @pytest.mark.parametrize(
     "private_name",

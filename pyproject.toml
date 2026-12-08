@@ -1,7 +1,7 @@
 [project]
 name = "agentscan"
 version = "0.2.0"
-description = "Open-source security scanner for AI agents — red-teaming, exploit engine, AI dependency scanner"
+description = "Open-source security scanner for AI agents: authorized red-team probes, MCP and permission audits, and AI supply-chain checks."
 readme = "README.md"
 requires-python = ">=3.12"
 license = "Apache-2.0"
@@ -57,7 +57,8 @@ agentscan-gateway = "agentscan.gateway.cli:main"
 [project.urls]
 Homepage = "https://github.com/PrathaMesh3056/AgentScan"
 Repository = "https://github.com/PrathaMesh3056/AgentScan"
-Documentation = "https://github.com/PrathaMesh3056/AgentScan#readme"
+Documentation = "https://github.com/PrathaMesh3056/AgentScan/wiki"
+Wiki = "https://github.com/PrathaMesh3056/AgentScan/wiki"
 Changelog = "https://github.com/PrathaMesh3056/AgentScan/blob/main/CHANGELOG.md"
 Issues = "https://github.com/PrathaMesh3056/AgentScan/issues"
 Discussions = "https://github.com/PrathaMesh3056/AgentScan/discussions"

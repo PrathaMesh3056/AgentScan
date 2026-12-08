@@ -26,7 +26,7 @@ This document lists engineering features in **AgentScan**. Status indicates impl
 | **2A** | AI Supply-Chain (AICS) | ✅ | Dependency CVE scanning, unsafe config audit, hardcoded secret regexes, typosquatted AI packages, MCP server config inspection |
 | **2B** | Identity & Authorization | ✅ | Agent manifest parser, tool privilege mapping, over-scoped identity detection (`ID-001`..`ID-010`) |
 | **3A/3B** | EXPLOIT Mode | ✅ | System prompt exfiltration proof, tool hijacking, memory poisoning, cross-agent injection, credential harvesting |
-| **4** | Enterprise Reporting | ✅ | Dark-mode interactive HTML reports, vector PDF reports (WeasyPrint), SARIF (GitHub Code Scanning), NIST / EU AI Act / MITRE ATLAS compliance mapper |
+| **4** | Reporting and Compliance Mapping | ✅ | Dark-mode interactive HTML reports, vector PDF reports (WeasyPrint), SARIF (GitHub Code Scanning), NIST / EU AI Act / MITRE ATLAS compliance mapper |
 | **5A** | DEEP Mode Infrastructure | ✅ | PyTorch CPU activation hooks, latent noise floor calibration, $L_2$ & cosine shift probes (`ATK-023`) |
 | **5B** | AI-Driven Engine | ✅ | Deterministic default; explicit installed local Ollama analysis; optional OpenAI/Anthropic/Gemini analysis for designated non-sensitive scans only; semantic MiniLM similarity |
 | **5C** | Universal Connectors | ✅ | `HttpJsonConnector`, `RequestTemplateConnector` (`--curl` with SSE streaming & multi-turn), `BrowserConnector` (Playwright headless), `AgentScanClient` facade, `agentscan init` auto-discovery |

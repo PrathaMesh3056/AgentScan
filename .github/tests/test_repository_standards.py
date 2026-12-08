@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import tomllib
 from pathlib import Path
 
@@ -25,6 +26,8 @@ def test_community_and_governance_files_exist():
         "SECURITY.md",
         "CONTRIBUTING.md",
         "CODE_OF_CONDUCT.md",
+        "GOVERNANCE.md",
+        "MAINTAINERS.md",
     ):
         assert (ROOT / name).is_file(), name
 
@@ -68,3 +71,39 @@ def test_package_metadata_uses_the_linked_author_and_current_python():
     assert project["license-files"] == ["LICENSE"]
     assert "Programming Language :: Python :: 3.13" in project["classifiers"]
     assert {"Changelog", "Discussions", "Security"} <= set(project["urls"])
+    assert project["urls"]["Documentation"].endswith("/wiki")
+    assert project["urls"]["Wiki"].endswith("/wiki")
+
+
+def test_package_version_matches_module_version():
+    source = (ROOT / "agentscan/__init__.py").read_text(encoding="utf-8")
+    match = re.search(r'^__version__ = "([^"]+)"$', source, re.MULTILINE)
+    assert match is not None
+    assert match.group(1) == project_metadata()["version"]
+
+
+def test_governance_documents_the_single_maintainer_limit():
+    governance = (ROOT / "GOVERNANCE.md").read_text(encoding="utf-8")
+    assert "single-maintainer" in governance
+    assert "Required approvals on `main` are currently zero" in governance
+    maintainers = (ROOT / "MAINTAINERS.md").read_text(encoding="utf-8")
+    assert "@PrathaMesh3056" in maintainers
+    assert "bus-factor" in maintainers
+
+
+def test_dependabot_covers_python_actions_docker_and_precommit():
+    config = yaml.safe_load((ROOT / ".github/dependabot.yml").read_text(encoding="utf-8"))
+    ecosystems = {entry["package-ecosystem"] for entry in config["updates"]}
+    assert {"uv", "github-actions", "docker", "pre-commit"} <= ecosystems
+
+
+def test_llms_files_are_portable_and_link_entry_points():
+    for name in ("llms.txt", "llms-full.txt"):
+        text = (ROOT / name).read_text(encoding="utf-8")
+        lowered = text.lower()
+        assert "file:///" not in text, name
+        assert "d:/prathamesh" not in lowered, name
+        assert "c:\\users\\" not in lowered, name
+    llms = (ROOT / "llms.txt").read_text(encoding="utf-8")
+    assert "README.md" in llms
+    assert "docs/START_HERE.md" in llms

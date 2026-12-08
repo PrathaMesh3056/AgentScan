@@ -8,8 +8,11 @@ We provide security updates and bug fixes for the following versions:
 
 | Version | Supported | Notes |
 | :--- | :---: | :--- |
-| `0.2.x` | ✅ | Current active development release. |
+| `0.2.x` | Not yet released | Source is in development. No published 0.2.0 artifact exists. |
 | `< 0.2.0` | ❌ | Pre-release builds. Please upgrade. |
+
+Security fixes land on `main` until a release is published. The table will be
+updated when `0.2.0` is tagged and the distribution name is secured.
 
 ---
 
@@ -56,7 +59,7 @@ When you submit a vulnerability report:
 ### In-Scope
 - Vulnerabilities in the AgentScan CLI, runners, core parsers, or evaluation engines.
 - Remote code execution, arbitrary file write, or privilege escalation in the local dashboard (`agentscan ui`).
-- Security bypasses in the automated self-healing engine (`agentscan fix`).
+- Security bypasses in the automated remediation engine (`agentscan fix`).
 - Insecure deserialization or dangerous execution patterns within AgentScan's own codebase.
 
 ### Out-of-Scope

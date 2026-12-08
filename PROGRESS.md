@@ -1,11 +1,16 @@
 # AgentScan Runtime Gateway v1 — Implementation Progress
 
+> [!NOTE]
+> This is an internal engineering log retained for traceability. It is not user
+> documentation, a current release status, or a security approval. Start with
+> [docs/START_HERE.md](docs/START_HERE.md) instead.
+
 **Last updated:** 2026-11-14
 **Phase 0 commits:** `8654034` (skeleton), `2721a15` (strengthened test + gate evidence), `d074c9d` (coordinator evidence)
 **CI commit:** `1393c88` (gateway extra, pre-commit, CLI smoke)
-**Worktree:** implementation worktree (local path omitted)
-**Branch:** `feat/runtime-gateway-v1`
-**Base:** `origin/main` @ `1ed8942` (`docs: mark runtime gateway spec approved`)
+**Worktree:** implementation worktree (historical; local path omitted)
+**Branch:** merged to `main`
+**Base:** `origin/main` @ `1ed8942` (historical base; `docs: mark runtime gateway spec approved`)
 
 This file tracks phase gates, evidence, and decisions. It is not a security
 approval, and it does not replace `docs/RUNTIME_GATEWAY.md`.
