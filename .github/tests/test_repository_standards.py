@@ -97,6 +97,29 @@ def test_dependabot_covers_python_actions_docker_and_precommit():
     assert {"uv", "github-actions", "docker", "pre-commit"} <= ecosystems
 
 
+def test_dependabot_does_not_split_toolchain_and_runtime_upgrades():
+    config = yaml.safe_load((ROOT / ".github/dependabot.yml").read_text(encoding="utf-8"))
+    updates = {entry["package-ecosystem"]: entry for entry in config["updates"]}
+
+    docker_ignore = {
+        item["dependency-name"]: set(item["update-types"]) for item in updates["docker"]["ignore"]
+    }
+    assert docker_ignore["python"] == {
+        "version-update:semver-major",
+        "version-update:semver-minor",
+    }
+
+    precommit_ignore = {item["dependency-name"] for item in updates["pre-commit"]["ignore"]}
+    assert {
+        "https://github.com/astral-sh/ruff-pre-commit",
+        "https://github.com/pre-commit/mirrors-mypy",
+        "pydantic",
+        "httpx",
+        "types-pyyaml",
+        "redis",
+    } <= precommit_ignore
+
+
 def test_llms_files_are_portable_and_link_entry_points():
     for name in ("llms.txt", "llms-full.txt"):
         text = (ROOT / name).read_text(encoding="utf-8")
