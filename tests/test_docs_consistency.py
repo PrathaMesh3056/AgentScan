@@ -190,3 +190,22 @@ def test_guides_do_not_use_a_live_third_party_target() -> None:
     for doc in DOCS:
         text = doc.read_text(encoding="utf-8").lower()
         assert "bitinfusion" not in text, f"{doc.name} still references a live third-party target"
+
+
+def test_install_docs_do_not_install_the_unrelated_pypi_package() -> None:
+    forbidden = {
+        "pip install agentscan",
+        "pip install agentscan[ui]",
+        "uv tool install agentscan",
+    }
+    for doc in DOCS:
+        for command in _logical_commands(doc):
+            assert command not in forbidden, (
+                f"{doc.name} installs the unrelated PyPI package: {command}"
+            )
+    for doc in (ROOT / "README.md", ROOT / "docs" / "AgentScan_Manual.md"):
+        assert "agentscan-ai" in doc.read_text(encoding="utf-8"), (
+            f"{doc.name} does not state the intended distribution name"
+        )
+    readiness = (ROOT / "docs" / "RELEASE_READINESS.md").read_text(encoding="utf-8")
+    assert "agentscan-ai" in readiness
