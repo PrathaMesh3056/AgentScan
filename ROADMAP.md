@@ -1,6 +1,6 @@
 # AgentScan Roadmap
 
-Updated 8 December 2026. Package metadata declares **v0.2.0** and a beta development status. Release 0.2.0 is not tagged; the remaining gates are the `agentscan-ai` distribution-name reservation, a protected `pypi` environment, a `v*` tag ruleset, required security checks, and provenance/SBOM attachment. This describes the implemented source and verification limits; it does not establish a production deployment or calibrated detection accuracy.
+Updated 8 December 2026. Package metadata declares **v0.2.0** and a beta development status. Release 0.2.0 is not tagged; the remaining gates are the `agentscan-ai` distribution-name reservation, the PyPI trusted-publisher configuration, and first-tag verification of the protected environment, tag rules and provenance/SBOM attachments. This describes the implemented source and verification limits; it does not establish a production deployment or calibrated detection accuracy.
 
 16 October sequencing update: at the owner's request, live-model and combined
 module evaluations are deferred while engineering improvements proceed one module
