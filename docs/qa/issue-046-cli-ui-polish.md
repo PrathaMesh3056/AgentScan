@@ -114,11 +114,11 @@ JavaScript in Node's `vm` with a minimal DOM stub; they skip when `node` is unav
 
 ```powershell
 $env:PYTHONDONTWRITEBYTECODE='1'
-& 'D:\prathamesh\AgentScan-gw-impl\.venv\Scripts\python.exe' -c "... pytest tests/test_cli_polish.py tests/test_ui_polish.py ..."
-& 'D:\prathamesh\AgentScan-gw-impl\.venv\Scripts\python.exe' -m pytest tests/test_cli.py tests/test_ui_structure.py tests/test_ui_gateway_status.py -q
-& 'D:\prathamesh\AgentScan-gw-impl\.venv\Scripts\ruff.exe' check <changed Python>
-& 'D:\prathamesh\AgentScan-gw-impl\.venv\Scripts\ruff.exe' format --check <changed Python>
-& 'D:\prathamesh\AgentScan-gw-impl\.venv\Scripts\mypy.exe' <changed Python>
+& python -c "... pytest tests/test_cli_polish.py tests/test_ui_polish.py ..."
+& python -m pytest tests/test_cli.py tests/test_ui_structure.py tests/test_ui_gateway_status.py -q
+& ruff check <changed Python>
+& ruff format --check <changed Python>
+& mypy <changed Python>
 ```
 
 Environment-only failures (if any) are reported verbatim and checked against the base

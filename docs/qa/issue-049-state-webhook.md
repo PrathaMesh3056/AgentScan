@@ -166,7 +166,7 @@ removed. The panel remains read-only and makes no new gateway calls.
 All Python commands use the shared virtualenv:
 
 ```text
-D:\prathamesh\AgentScan-gw-impl\.venv\Scripts\python.exe
+python
 ```
 
 Targeted:

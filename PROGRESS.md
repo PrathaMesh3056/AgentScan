@@ -3,7 +3,7 @@
 **Last updated:** 2026-11-14
 **Phase 0 commits:** `8654034` (skeleton), `2721a15` (strengthened test + gate evidence), `d074c9d` (coordinator evidence)
 **CI commit:** `1393c88` (gateway extra, pre-commit, CLI smoke)
-**Worktree:** `D:\prathamesh\AgentScan-gw-impl`
+**Worktree:** implementation worktree (local path omitted)
 **Branch:** `feat/runtime-gateway-v1`
 **Base:** `origin/main` @ `1ed8942` (`docs: mark runtime gateway spec approved`)
 
@@ -673,7 +673,7 @@ Files changed:
 Command (full run, exact; 2026-11-14):
 
 ```text
-.\.venv\Scripts\python.exe benchmarks\runtime_gateway\bench_gateway.py --samples 500 --policy-samples 5000 --warmup 50 --out C:\Users\prath\AppData\Local\Temp\opencode\agentscan-bench-hotpath-20261114.json
+.\.venv\Scripts\python.exe benchmarks\runtime_gateway\bench_gateway.py --samples 500 --policy-samples 5000 --warmup 50 --out <temp>\agentscan-bench-hotpath-20261114.json
 ```
 
 Host: `Windows-11-10.0.26200-SP0`, AMD64, 12 CPUs, Python 3.12.7. Sample
@@ -732,7 +732,7 @@ head, all outcomes terminal, 0 lost receipts. Heap growth 2,690,946 B total /
 Full one-hour soak (run 2026-11-14, exact):
 
 ```text
-.\.venv\Scripts\python.exe benchmarks\runtime_gateway\soak_gateway.py --seconds 3600 --rate 2 --receipt-dir C:\Users\prath\AppData\Local\Temp\opencode\agentscan-soak-1h-20261114 --out C:\Users\prath\AppData\Local\Temp\opencode\agentscan-soak-1h-20261114.json
+.\.venv\Scripts\python.exe benchmarks\runtime_gateway\soak_gateway.py --seconds 3600 --rate 2 --receipt-dir <temp>\agentscan-soak-1h-20261114 --out <temp>\agentscan-soak-1h-20261114.json
 ```
 
 Result: **PASS**. Ran 7,100 decisions in 3,620.594 s at 2.0/s, 0 failures.

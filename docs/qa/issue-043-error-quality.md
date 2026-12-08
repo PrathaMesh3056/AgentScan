@@ -81,9 +81,9 @@ external providers, real credentials, or loopback target traffic is required.
 
 ```powershell
 $env:PYTHONDONTWRITEBYTECODE='1'
-& 'D:\prathamesh\AgentScan-gw-impl\.venv\Scripts\python.exe' -c "import os,sys; _m=os.mkdir; os.mkdir=lambda p,m=0o777,*a,**k:_m(p,0o777,*a,**k); import pytest; sys.exit(pytest.main(['tests/test_cli_error_quality.py','-q','-p','no:cacheprovider','--basetemp',r'C:\Users\prath\.deepai-code\scratch\2026-11-24-so-dont-touch-this-issue-c82a4f9a\qa43-bt']))"
-& 'D:\prathamesh\AgentScan-gw-impl\.venv\Scripts\python.exe' -m ruff check agentscan/_cli tests/test_cli_error_quality.py
-& 'D:\prathamesh\AgentScan-gw-impl\.venv\Scripts\python.exe' -m ruff format --check agentscan/_cli tests/test_cli_error_quality.py
+& python -c "import os,sys; _m=os.mkdir; os.mkdir=lambda p,m=0o777,*a,**k:_m(p,0o777,*a,**k); import pytest; sys.exit(pytest.main(['tests/test_cli_error_quality.py','-q','-p','no:cacheprovider','--basetemp',r'<temp>\qa43-bt']))"
+& python -m ruff check agentscan/_cli tests/test_cli_error_quality.py
+& python -m ruff format --check agentscan/_cli tests/test_cli_error_quality.py
 ```
 
 Also run the existing CLI/test slices that exercise the touched commands, plus

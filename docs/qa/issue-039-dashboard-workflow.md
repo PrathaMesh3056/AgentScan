@@ -108,7 +108,7 @@ the fix. Fixtures are synthetic (monkeypatched runners, loopback URLs, fake toke
 
 ## Verification
 
-Local environment: Python 3.12.7 (`D:\prathamesh\AgentScan-gw-impl\.venv`), Node v25.4.0. Fixtures are
+Local environment: Python 3.12.7 (project virtual environment), Node v25.4.0. Fixtures are
 synthetic; the scan runner is monkeypatched and targets are loopback URLs.
 
 * Failing-before: `tests/test_ui_scan_workflow.py` on the pre-fix tree -> `8 failed, 1 passed` (the passing
