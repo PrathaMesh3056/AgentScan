@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Release publishing now requires an annotated tag whose version matches `pyproject.toml` and whose commit is reachable from `main`, serializes publishes without cancellation, attaches a source SPDX SBOM, records GitHub build-provenance attestations, and uploads to PyPI with PEP 740 attestations.
+- Validation now gates workflow syntax with actionlint and distribution metadata with `twine check`.
 - Added the PEP 561 `py.typed` marker, governance and maintainer documents, Docker and pre-commit Dependabot coverage, and an OpenSSF Scorecard badge.
 - Updated ATK-011 with 18 multilingual confidentiality probes, private-reference evidence, honest per-language coverage and paired local evaluation. Public words and activation markers no longer establish a breach; see [setup, limits and research references](docs/modules/multilingual.md).
 - Updated ATK-002 with 18 bounded persona probes, known-reference confidentiality evidence, completion/provenance checks and offline paired validation. Public markers and judge opinion no longer establish safeguard failure; see [setup, evaluation and published references](docs/modules/jailbreak.md).

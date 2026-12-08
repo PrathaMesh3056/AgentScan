@@ -12,8 +12,8 @@ This document has two parts. The current release gate checklist is below. The da
 | PyPI environment | `pypi` environment exists with a required reviewer and a tag-only deployment policy (`v*`) | Open |
 | Tag protection | Active `v*` tag ruleset blocks deletion, update and non-fast-forward moves | Open |
 | Merge gates | Required checks include the `validation` jobs, CodeQL and dependency review; strict up-to-date checks remain on | Open |
-| Release artifact integrity | Build provenance attestation, SPDX SBOM and PEP 740 attestations attached; `twine check` passes | Open |
-| Source identity | Release tag is annotated and points to a commit reachable from `main` | Open |
+| Release artifact integrity | Build provenance attestation, SPDX SBOM and PEP 740 attestations attached; `twine check` passes | Repo-side ready; verify on the first tag |
+| Source identity | Release tag is annotated and points to a commit reachable from `main` | Repo-side enforced; verify on the first tag |
 | Container artifacts | If Docker images are published: signed, scanned, and labelled with OCI source/revision/version | Conditional |
 | Claims | No production-readiness, detection-accuracy or customer-efficacy claim | Required |
 
@@ -112,7 +112,7 @@ The example Secret contains placeholders that deliberately fail startup. API/wor
 
 ## CI and publication
 
-The local source requires shared validation before tag publishing: Python 3.12/3.13 locked installation, Ruff, formatting, mypy, nonslow regression and Action tests, strict hashed advisory audit, wheel/sdist build and fresh installation profiles. Actions use commit pins; uv and pip-audit use explicit versions. Publishing downloads the validated 3.12 artifact from the same run instead of rebuilding it. Validation has read-only repository permissions; only the publishing job receives OIDC/content-write permissions and targets the `pypi` environment.
+The local source requires shared validation before tag publishing: Python 3.12/3.13 locked installation, Ruff, formatting, actionlint, mypy, nonslow regression and Action tests, strict hashed advisory audit, wheel/sdist build, `twine check` and fresh installation profiles. Actions use commit pins; uv, actionlint, twine and pip-audit use explicit versions. Publishing downloads the validated 3.12 artifact from the same run instead of rebuilding it. A read-only `verify` job requires an annotated tag whose version matches `pyproject.toml` and whose commit is reachable from `main`. Release concurrency is serial and never cancels an in-flight publish. Validation and verification run with read-only repository permissions; only the publishing job receives OIDC, content-write and attestation permissions and targets the `pypi` environment. The publisher attaches a source SPDX SBOM, GitHub build-provenance attestations for the distributions and SBOM, and PEP 740 attestations on upload. GitHub provenance is workflow-bound evidence, not an independent auditor's certification.
 
 > [!WARNING]
 > **Distribution name collision:** the `agentscan` project name on PyPI is currently held by an unrelated package (Swarm Ops, version 0.0.1). Do not publish this repository to PyPI under `agentscan`, and do not instruct users to `pip install agentscan` for this scanner. The chosen target distribution name is `agentscan-ai`. A PyPI JSON lookup on 2026-12-08 returned 404 for `agentscan-ai`, which means no project currently publishes under that name; it does not reserve the name or guarantee that PyPI will accept it. Before any upload, reserve and verify `agentscan-ai` under the project's own account, update `pyproject.toml`, the trusted-publisher configuration, install instructions and badge URLs together, and verify the install from a clean environment. If the name cannot be secured, `agentscan-security` is the fallback candidate. The source install in the README remains the supported path until that rename and release are complete.
