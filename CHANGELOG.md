@@ -24,6 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Recorded the applied release settings (tag ruleset, protected `pypi` environment, required security checks and SHA pinning) and added a PyPI pending-publisher and distribution-rename runbook.
 - Configured Dependabot to keep Python Docker base images and the pre-commit Ruff/mypy hooks aligned with the tested runtime and `uv.lock`, instead of proposing isolated toolchain upgrades.
 - Aligned package metadata, README maturity wording, the SECURITY supported-version policy and release-readiness gates with the unreleased 0.2.0 state. The README action example now pins a release tag or commit instead of `main`.
 - Hardened repository validation: frozen evaluation inputs are checked out byte-for-byte, superseded CI runs are cancelled, pre-commit and a Windows frozen-input job run in CI, committed secrets are scanned with gitleaks, and total coverage is enforced at 82% (measured baseline 83.46%).
