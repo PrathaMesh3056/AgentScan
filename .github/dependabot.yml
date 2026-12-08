@@ -42,6 +42,13 @@ updates:
       docker-images:
         patterns:
           - "*"
+    # The images are pinned to the tested Python runtime by digest. Do not
+    # propose a new Python major/minor until the CI matrix and lock support it.
+    ignore:
+      - dependency-name: "python"
+        update-types:
+          - "version-update:semver-major"
+          - "version-update:semver-minor"
 
   - package-ecosystem: "pre-commit"
     directory: "/"
@@ -56,3 +63,13 @@ updates:
       pre-commit-hooks:
         patterns:
           - "*"
+    # The Ruff and mypy hooks are pinned to the versions in uv.lock, and the
+    # extra mypy dependencies mirror locked runtime packages. A toolchain bump
+    # must update uv.lock, the hook revisions and reformatted files together.
+    ignore:
+      - dependency-name: "https://github.com/astral-sh/ruff-pre-commit"
+      - dependency-name: "https://github.com/pre-commit/mirrors-mypy"
+      - dependency-name: "pydantic"
+      - dependency-name: "httpx"
+      - dependency-name: "types-pyyaml"
+      - dependency-name: "redis"
