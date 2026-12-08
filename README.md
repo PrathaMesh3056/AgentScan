@@ -72,7 +72,7 @@ python -m agentscan.cli ui
 </details>
 
 > [!WARNING]
-> The `agentscan` name on PyPI belongs to an unrelated project. Do not run `pip install agentscan` expecting this scanner. Use the source install above until this repository publishes a release under a distinct distribution name.
+> The `agentscan` name on PyPI belongs to an unrelated project. Do not run `pip install agentscan` expecting this scanner. The intended distribution name for this project is `agentscan-ai`, which is not published yet. Use the source install above until the rename is complete and a release is tagged.
 
 ### Choose a first workflow
 

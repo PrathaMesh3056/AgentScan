@@ -40,13 +40,9 @@ AgentScan operates in both **Live Target Modes** (firing payloads over the netwo
 
 ### Installation
 
-AgentScan can be installed directly from source or via PyPI:
+AgentScan is installed from source. The `agentscan` name on PyPI belongs to an unrelated project, so do not install the scanner from PyPI under that name. The intended distribution name is `agentscan-ai`; it is not published yet.
 
 ```bash
-# Install via uv (recommended)
-uv tool install agentscan
-
-# Or install from source:
 git clone https://github.com/PrathaMesh3056/AgentScan.git
 cd AgentScan
 uv sync
