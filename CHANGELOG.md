@@ -31,6 +31,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Moved the intentionally vulnerable dependency pins in `tests/fixtures/supply_chain` out of scanner-visible `requirements.txt` names. External OSV/OpenSSF Scorecard runs were reporting the test pin as 22 live `langchain` advisories; the tests now materialize the manifest in a temporary directory, with a regression test against reintroducing manifest-shaped fixtures.
 - Removed seven workstation-specific `file:///` paths from `llms.txt`, corrected the gateway runbook's unrelated PyPI install command, and added regressions for portable LLM docs and package-version consistency.
 - Closed the open code-scanning backlog: canonicalized and contained user-controlled filesystem paths, replaced exception text in HTTP responses with fixed operator-safe messages, closed writer leases and servers deterministically, removed quality and dead-code findings, and pinned every container base image by digest. False-positive and frozen-`agentscan/core/` findings carry recorded dismissals with justifications.
 - Completed YAML-runner findings survive connector cleanup failures, with safe diagnostics and incomplete status retained. ATK-002 excludes generated HTTP-header reflections from private-disclosure evidence and keeps captured HTTP errors, unverified browser completion and budget exhaustion outside evaluated safety results.

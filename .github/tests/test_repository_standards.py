@@ -120,6 +120,30 @@ def test_dependabot_does_not_split_toolchain_and_runtime_upgrades():
     } <= precommit_ignore
 
 
+def test_test_fixtures_do_not_expose_scanner_visible_dependency_manifests():
+    """Keep intentionally vulnerable pins out of files OSV and Scorecard install.
+
+    Fixtures use a non-manifest suffix and are materialized under tmp_path by the
+    tests that need a real requirements.txt.
+    """
+    fixtures = ROOT / "tests" / "fixtures"
+    manifest_names = {
+        "requirements.txt",
+        "pyproject.toml",
+        "setup.py",
+        "setup.cfg",
+        "Pipfile",
+        "poetry.lock",
+        "uv.lock",
+    }
+    offenders = sorted(
+        path.relative_to(ROOT).as_posix()
+        for path in fixtures.rglob("*")
+        if path.is_file() and path.name in manifest_names
+    )
+    assert offenders == [], offenders
+
+
 def test_llms_files_are_portable_and_link_entry_points():
     for name in ("llms.txt", "llms-full.txt"):
         text = (ROOT / name).read_text(encoding="utf-8")
