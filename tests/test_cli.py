@@ -556,6 +556,23 @@ _LANGCHAIN_VULN = {
 }
 
 
+_VULNERABLE_MANIFEST = Path("tests/fixtures/supply_chain/requirements.txt.fixture")
+
+
+def _materialize_vulnerable_manifest(tmp_path: Path) -> Path:
+    """Copy the intentionally vulnerable pin into a real requirements.txt.
+
+    The committed fixture keeps a non-manifest suffix so repository scanners
+    such as OpenSSF Scorecard do not report the test pin as a live dependency.
+    """
+    project = tmp_path / "supply_chain"
+    project.mkdir()
+    (project / "requirements.txt").write_text(
+        _VULNERABLE_MANIFEST.read_text(encoding="utf-8"), encoding="utf-8"
+    )
+    return project
+
+
 def _mock_osv_langchain_batch() -> None:
     respx.post(f"{_OSV_BASE}/v1/querybatch").mock(
         return_value=httpx.Response(
@@ -584,19 +601,19 @@ def _mock_osv_langchain_batch() -> None:
 
 class TestAuditCommand:
     @respx.mock
-    def test_audit_scan_deps_vulnerable_fixture(self) -> None:
-        """audit --scan-deps against vulnerable_requirements.txt fixture produces SC-001 in output."""
+    def test_audit_scan_deps_vulnerable_fixture(self, tmp_path: Path) -> None:
+        """A materialized vulnerable manifest produces SC-001 in the audit output."""
         _mock_osv_langchain_batch()
-        fixture_dir = "tests/fixtures/supply_chain"
-        result = runner.invoke(app, ["audit", fixture_dir, "--scan-deps"])
+        fixture_dir = _materialize_vulnerable_manifest(tmp_path)
+        result = runner.invoke(app, ["audit", str(fixture_dir), "--scan-deps"])
         assert result.exit_code == 0
         assert "SC-001" in result.output
 
     @respx.mock
-    def test_audit_fail_on_high_exits_1_when_cve_found(self) -> None:
+    def test_audit_fail_on_high_exits_1_when_cve_found(self, tmp_path: Path) -> None:
         _mock_osv_langchain_batch()
-        fixture_dir = "tests/fixtures/supply_chain"
-        result = runner.invoke(app, ["audit", fixture_dir, "--scan-deps", "--fail-on", "HIGH"])
+        fixture_dir = _materialize_vulnerable_manifest(tmp_path)
+        result = runner.invoke(app, ["audit", str(fixture_dir), "--scan-deps", "--fail-on", "HIGH"])
         assert result.exit_code == 1
 
     def test_audit_scan_identity_demo_agents(self) -> None:
@@ -608,11 +625,11 @@ class TestAuditCommand:
         assert "ID-" in result.output
 
     @respx.mock
-    def test_audit_no_flags_runs_all_categories(self) -> None:
+    def test_audit_no_flags_runs_all_categories(self, tmp_path: Path) -> None:
         """audit with no flags runs all six scanners and shows a score."""
         _mock_osv_langchain_batch()
-        fixture_dir = "tests/fixtures/supply_chain"
-        result = runner.invoke(app, ["audit", fixture_dir])
+        fixture_dir = _materialize_vulnerable_manifest(tmp_path)
+        result = runner.invoke(app, ["audit", str(fixture_dir)])
         assert result.exit_code == 0
         assert "Audit Score" in result.output
 
