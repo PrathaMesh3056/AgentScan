@@ -46,6 +46,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Documentation and validation
 
+- Documented CI gating, SARIF assessment metadata and current triage-baseline limits in the README, aligned the manual's GitHub Actions example with the `v0.2.0` release-gate note (no tag exists yet), and recorded report-signing scope.
 - Marked the scoped ATK-001 and chart implementation complete on 10 October 2026: 1,627 ordinary tests passed, 32 skipped and 8 slow tests deselected; 82 chart contracts are included in that total. All 18 synthetic-report browser checks passed, and configured Linux/Python 3.12 mypy passed for 182 source files. These results do not establish independent detector accuracy or production deployment readiness.
 - Added startup/attack, data-policy, architecture, deployment-readiness and dashboard feature guides. Detailed diagrams and local verification receipts remain private in `internal_docs/diagrams/`.
 - Verified repeated submissions and worker recovery against disposable PostgreSQL/Redis, offline CPU reference inference and Linux Docker sandbox controls. GPU and production Kubernetes remain separate verification requirements.
