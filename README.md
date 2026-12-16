@@ -176,6 +176,14 @@ For a live agent, start the service first, then set `command: scan` and the appr
 
 </details>
 
+### CI assessment metadata and triage limits
+
+`--fail-on` exits `1` when any finding meets or exceeds the selected severity. SARIF exports include assessment coverage in `runs[0].properties.agentscanAssessment` (`status`, `tests_selected`, `tests_run`, `module_errors`, `module_outcomes`) and set `invocations[0].executionSuccessful` only for `COMPLETE` scans, so partial or failed runs keep their coverage instead of appearing as clean results.
+
+Reports are not yet a triage baseline: each scan has a fresh `scan_id`, and SARIF results have no `partialFingerprints`, suppression state or new-versus-known comparison. Deduplication and baseline comparison must be handled by the consuming workflow. Inconclusive status and module errors are preserved in report metadata; `--fail-on` itself only evaluates findings at or above the severity threshold.
+
+JSON reports can be signed and verified with `agentscan verify` using an operator-provided key (`--key` or `AGENTSCAN_HMAC_KEY`, at least 32 bytes). This covers report integrity, not detection accuracy.
+
 ## Documentation
 
 | Start here | Go deeper |

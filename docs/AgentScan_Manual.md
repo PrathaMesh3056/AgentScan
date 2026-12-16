@@ -934,7 +934,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Run AgentScan Audit
-        uses: PrathaMesh3056/AgentScan@v1
+        uses: PrathaMesh3056/AgentScan@v0.2.0
         with:
           path: '.'
           fail-on: 'HIGH'
@@ -946,6 +946,8 @@ jobs:
         with:
           sarif_file: 'agentscan-results.sarif'
 ```
+
+The `v0.2.0` tag is created only after the release gates pass; until then, replace it with the full commit SHA you reviewed. Do not use `@main` in a production workflow.
 
 ### 5.2. Docker Container Execution
 
