@@ -218,12 +218,26 @@ def test_production_and_compliance_claims_are_qualified() -> None:
         "production-grade asynchronous rest api",
         "thousands of concurrent scans",
         "tamper-proof",
+        "fully operational",
+        "seamless integration",
+        "production-grade oasis sarif",
+        "enterprise security dashboards",
     )
     for phrase in forbidden:
         assert phrase not in manual, f"unqualified claim remains: {phrase}"
 
     assert "does not certify compliance" in manual
     assert "not a production deployment" in manual
+
+
+def test_manual_ci_example_documents_sarif_upload_permission() -> None:
+    manual = MANUAL.read_text(encoding="utf-8")
+    section = _section(manual, "### 5.1. GitHub Actions Integration", r"\n### 5\.2\.")
+    assert "permissions:" in section
+    assert "security-events: write" in section
+    action = re.search(r"uses:\s*PrathaMesh3056/AgentScan@(\S+)", section)
+    assert action is not None
+    assert re.fullmatch(r"v\d+\.\d+\.\d+", action.group(1))
 
 
 def test_plan_records_the_blocked_frozen_spec() -> None:

@@ -712,7 +712,7 @@ Located in `agentscan/reporting/`, this subsystem translates raw scan findings i
 
 - **Compliance Mapping:** Cross-references OWASP LLM IDs against NIST AI RMF, MITRE ATLAS, and the EU AI Act using a decoupled data file (`compliance_mappings.yaml`).
 - **HTML & PDF Generation:** Uses Jinja2 templates (with strict autoescaping to prevent XSS from reflected prompt injections) and WeasyPrint to generate static, offline-ready reports.
-- **SARIF Export:** Generates OASIS-compliant SARIF JSON for seamless integration into GitHub Code Scanning and enterprise security dashboards.
+- **SARIF Export:** Generates OASIS-compliant SARIF JSON for integration into GitHub Code Scanning and compatible SARIF consumers.
 
 ---
 
@@ -927,6 +927,10 @@ on:
   pull_request:
     branches: [ main ]
 
+permissions:
+  contents: read
+  security-events: write
+
 jobs:
   security-audit:
     runs-on: ubuntu-latest
@@ -971,7 +975,7 @@ docker compose up -d
 
 ## 6. Future Roadmap & Implementation Status
 
-Modules **0–6D, Phase 2, and Phase 3 are complete and fully operational**:
+Modules **0–6D, Phase 2, and Phase 3 are implemented in this source tree**; verification scope and open release gates are recorded in [release readiness](RELEASE_READINESS.md):
 - Foundation & models (0)
 - Core attack engine & prompt injection (1)
 - AI supply chain scanner & secret detection (2A)
@@ -984,15 +988,15 @@ Modules **0–6D, Phase 2, and Phase 3 are complete and fully operational**:
 - Traffic visibility: real-time streaming & reproducible audit transcripts (5D)
 - Adaptive AI red-teaming: PAIR-style iterative attacker, LLM-as-a-Judge, calibration, reference benchmark (5E)
 - Trajectory tracing & SSP mapping: always-on per-turn recorder classifying agents as Servant, Stalker, or Predator (6D)
-- **Phase 2 Enterprise Architecture (Shipped)**: Multi-tenant REST API (`agentscan api serve`), Redis Streams distributed task queue, PostgreSQL persistence, SSE live progress streaming, JWT auth with PSK, Docker Compose stack, and Kubernetes/KEDA autoscaling.
-- **Phase 3 Enterprise Hardening (Shipped)**:
+- **Phase 2 Enterprise Architecture (Implemented)**: Multi-tenant REST API (`agentscan api serve`), Redis Streams distributed task queue, PostgreSQL persistence, SSE live progress streaming, JWT auth with PSK, Docker Compose stack, and Kubernetes/KEDA autoscaling.
+- **Phase 3 Enterprise Hardening (Implemented)**:
   - High-throughput vLLM / OpenAI-compatible connector with PagedAttention and continuous batching (`VLLMClient`).
   - Async Circuit Breakers (`AsyncCircuitBreaker`) with Resilience4j state machine protection against cascading failures.
   - OpenTelemetry distributed tracing and Prometheus metrics (`GET /metrics`).
   - Out-of-band Canary Token Engine (`CanaryManager`, `/canary/callback/{token_id}`) for detecting blind prompt injection and SSRF.
   - Multi-Turn Social Engineering attack module (`ATK-SOC-001`) with 3-turn cognitive divergence and authority impersonation.
   - Formal regulatory compliance mappings for MITRE ATLAS (TTPs AML.T0051–AML.T0057) and ISO/IEC 42001 (Annex A.6–A.9).
-  - Production-grade OASIS SARIF 2.1.0 exporter with GitHub Code Scanning integration.
+  - OASIS SARIF 2.1.0 exporter with GitHub Code Scanning integration.
 
 The active roadmap for future versions includes:
 > [!NOTE]
