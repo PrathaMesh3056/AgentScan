@@ -274,6 +274,8 @@ override-dependencies = [
     "opentelemetry-exporter-otlp-proto-http>=1.45.1",
     "opentelemetry-instrumentation-requests>=0.66b1",
     "opentelemetry-instrumentation-threading>=0.66b1",
-    # Semgrep pins wcmatch~=8.3; CVE-2026-132276 is fixed in 11.2.
-    "wcmatch>=11.2,<13",
+    # Semgrep pins wcmatch~=8.3; override to patched releases.
+    # CVE-2026-132276 is fixed in 11.2; CVE-2026-141598 (GHSA-5fhc-4v76-7q52)
+    # is fixed in 13.0, with follow-up glob DoS fixes in 13.0.2.
+    "wcmatch>=13.0.2,<14",
 ]
