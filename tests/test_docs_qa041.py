@@ -230,6 +230,17 @@ def test_production_and_compliance_claims_are_qualified() -> None:
     assert "not a production deployment" in manual
 
 
+def test_manual_aics_scope_matches_source_level_audit() -> None:
+    manual = MANUAL.read_text(encoding="utf-8")
+    aics_row = next(line for line in manual.splitlines() if line.startswith("| **AICS**"))
+    assert "Model Files" not in aics_row
+    assert "does not inspect model file bytes or weights" in aics_row
+
+    section = _section(manual, "### 4.3. ", r"\n---")
+    assert "does not open or scan model file bytes or weights" in section
+    assert "--aibom" in section and "operator-declared stub" in section
+
+
 def test_manual_ci_example_documents_sarif_upload_permission() -> None:
     manual = MANUAL.read_text(encoding="utf-8")
     section = _section(manual, "### 5.1. GitHub Actions Integration", r"\n### 5\.2\.")
