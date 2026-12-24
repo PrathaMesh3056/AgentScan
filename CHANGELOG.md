@@ -46,6 +46,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Documentation and validation
 
+- Corrected the manual's AICS summary and subsystem section to describe declared-dependency and Python source call-site checks instead of implying model files are scanned; the AIBOM model entry is an operator-declared stub. Added a docs-claims regression test.
 - Corrected the manual's GitHub Actions example to grant `security-events: write`, removed remaining "fully operational", "shipped", "seamless" and "production-grade" wording from the implementation-status section, and extended the docs-claims regression test.
 - Documented CI gating, SARIF assessment metadata and current triage-baseline limits in the README, aligned the manual's GitHub Actions example with the `v0.2.0` release-gate note (no tag exists yet), and recorded report-signing scope.
 - Marked the scoped ATK-001 and chart implementation complete on 10 October 2026: 1,627 ordinary tests passed, 32 skipped and 8 slow tests deselected; 82 chart contracts are included in that total. All 18 synthetic-report browser checks passed, and configured Linux/Python 3.12 mypy passed for 182 source files. These results do not establish independent detector accuracy or production deployment readiness.

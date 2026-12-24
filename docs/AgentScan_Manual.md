@@ -26,7 +26,7 @@ AgentScan operates in both **Live Target Modes** (firing payloads over the netwo
 | **SCAN Mode** | Passive Live | Fires attack payloads at an endpoint, reads the responses, and reports findings based on semantic matching (e.g., detecting if a prompt injection was successful). |
 | **EXPLOIT Mode** | Active Live | Triggered via `--exploit`. Takes findings a step further by proving real impact, such as data exfiltration, tool hijacking, or memory poisoning. |
 | **DEEP Mode** | Neural Live | Triggered via `--deep`. Probes open-weight model internals (activations, attention patterns, latent anomalies) locally. *(Requires HuggingFace/PyTorch).* |
-| **AICS** | Static Audit | Audits your `requirements.txt`, `pyproject.toml`, Model Files, and MCP configs for known vulnerabilities, secrets, dangerous configurations, and typosquatting. |
+| **AICS** | Static Audit | Audits declared dependencies (`requirements.txt`, `pyproject.toml`), Python source call sites (including unsafe model deserialization patterns), and MCP configs for known vulnerabilities, secrets, dangerous configurations, and typosquatting. It does not inspect model file bytes or weights. |
 | **Identity Audit**| Static Audit | Parses agent manifests, maps every tool permission an agent holds, and detects over-privileged scopes or cross-agent shared credentials. |
 
 ---
@@ -700,9 +700,10 @@ Located in `agentscan/identity/`, this static analyzer enforces a Zero-Trust Lea
 
 ### 4.3. AI Supply Chain Scanner (AICS)
 
-Located in `agentscan/supply_chain/`, this subsystem parses configurations.
+Located in `agentscan/supply_chain/`, this subsystem audits manifests, configurations and Python source patterns.
 - **Dependency Scanner:** Parses `pyproject.toml` (via native `tomllib`) and `requirements.txt` (via exact-pin regex parsing), then queries the live [OSV.dev](https://osv.dev) API for current PyPI CVEs (`querybatch` + per-id hydration). On network or API failure, falls back to the bundled offline database (`known_vulnerabilities.yaml`).
-- **Config Auditor:** Uses Python's `ast` (Abstract Syntax Tree) to walk Python code looking for dangerous functions like `eval()`, `exec()`, or `subprocess.Popen(..., shell=True)`.
+- **Config Auditor:** Uses Python's `ast` (Abstract Syntax Tree) to walk Python code looking for dangerous functions like `eval()`, `exec()`, or `subprocess.Popen(..., shell=True)`, plus unsafe deserialization calls such as `torch.load()` without `weights_only=True`.
+- **Model-file limit:** AICS inspects manifests and source call sites; it does not open or scan model file bytes or weights. The `--aibom` model entry is an operator-declared stub, not an observed model inventory.
 
 ---
 
