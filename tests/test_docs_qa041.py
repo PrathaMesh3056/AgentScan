@@ -14,6 +14,7 @@ import socket
 import subprocess
 import sys
 import time
+import tomllib
 import urllib.request
 from pathlib import Path
 
@@ -228,6 +229,16 @@ def test_production_and_compliance_claims_are_qualified() -> None:
 
     assert "does not certify compliance" in manual
     assert "not a production deployment" in manual
+
+
+def test_manual_deep_install_tip_matches_optional_dependency_floors() -> None:
+    manual = MANUAL.read_text(encoding="utf-8")
+    pyproject = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    deep = pyproject["project"]["optional-dependencies"]["deep"]
+    assert "torch>=2.1.0" in deep
+    assert "transformers>=5.25.0" in deep
+    assert "uv add torch>=2.1.0 --extra-index-url" in manual
+    assert 'uv add "transformers>=5.25.0"' in manual
 
 
 def test_manual_aics_scope_matches_source_level_audit() -> None:
