@@ -52,7 +52,7 @@ uv sync
 > For DEEP mode neural activation probing, install the CPU PyTorch build and transformers dependencies via:
 > ```bash
 > uv add torch>=2.1.0 --extra-index-url https://download.pytorch.org/whl/cpu
-> uv add "transformers>=4.40.0"
+> uv add "transformers>=5.25.0"
 > # Or install the optional dependency group:
 > uv sync --extra deep
 > ```
