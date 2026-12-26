@@ -46,6 +46,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Documentation and validation
 
+- Added a standalone, unwired gateway evidence-reconciliation helper and disposable-fixture regression for Discussion #86. A pending decision receipt supplies the pre-call policy revision, approval state and correlation ID; an observer independent of the timeout response checks exact fixture state, keeps retries under one logical trial, and reports missing expectations as unresolved authorization. No scan scoring, reporting or gateway runtime behavior is wired to it.
 - Aligned the manual's DEEP-mode `uv add` tip with the `deep` extra floors after the transformers floor moved to 5.25.0, and added a docs regression test.
 - Corrected the manual's AICS summary and subsystem section to describe declared-dependency and Python source call-site checks instead of implying model files are scanned; the AIBOM model entry is an operator-declared stub. Added a docs-claims regression test.
 - Corrected the manual's GitHub Actions example to grant `security-events: write`, removed remaining "fully operational", "shipped", "seamless" and "production-grade" wording from the implementation-status section, and extended the docs-claims regression test.
