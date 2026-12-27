@@ -31,6 +31,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Extended the required `pip-audit` lock export to cover the optional `pdf` extra. Because Pillow `<= 13.0.0` is affected by `GHSA-rr9w-vmjp-9cg9` with no patched release yet (upstream fix merged 2026-11-27; Dependabot alert #37 remains open), the audit ignores only that exact ID until a fixed Pillow release is locked, and a workflow regression test rejects any broader exception.
 - Moved the intentionally vulnerable dependency pins in `tests/fixtures/supply_chain` out of scanner-visible `requirements.txt` names. External OSV/OpenSSF Scorecard runs were reporting the test pin as 22 live `langchain` advisories; the tests now materialize the manifest in a temporary directory, with a regression test against reintroducing manifest-shaped fixtures.
 - Removed seven workstation-specific `file:///` paths from `llms.txt`, corrected the gateway runbook's unrelated PyPI install command, and added regressions for portable LLM docs and package-version consistency.
 - Closed the open code-scanning backlog: canonicalized and contained user-controlled filesystem paths, replaced exception text in HTTP responses with fixed operator-safe messages, closed writer leases and servers deterministically, removed quality and dead-code findings, and pinned every container base image by digest. False-positive and frozen-`agentscan/core/` findings carry recorded dismissals with justifications.

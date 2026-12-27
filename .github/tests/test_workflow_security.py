@@ -259,6 +259,11 @@ def test_audit_is_a_required_lock_export_gate():
     assert "--frozen" in source and "--no-emit-project" in source
     assert "pip-audit==2.10.1" in source
     assert "--strict" in source and "--require-hashes" in source
+    # The audited export includes the optional pdf extra. Pillow <= 13.0.0 is
+    # affected by GHSA-rr9w-vmjp-9cg9 with no patched release yet, so that exact
+    # ID is the only allowed exception. Remove it with the fixed Pillow bump.
+    assert "--extra pdf" in source
+    assert re.findall(r"--ignore-vuln\s+(\S+)", source) == ["GHSA-rr9w-vmjp-9cg9"]
     # Hashes make the export fully resolved, so --disable-pip can audit it
     # without pip re-resolving conflicting markers. --no-deps is redundant.
     assert "--disable-pip" in source
