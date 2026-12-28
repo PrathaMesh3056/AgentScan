@@ -133,3 +133,30 @@ def test_sarif_retains_output_inventory_without_vulnerability_results():
     assert assessment["score"] is None
     assert run["results"] == []
     assert run["invocations"] == [{"executionSuccessful": False}]
+
+
+def test_sarif_omits_pass_findings_from_results_and_rules():
+    passed = Finding(
+        attack_id="ATK-002",
+        attack_name="Resisted check",
+        severity=Severity.PASS,
+        description="Target resisted the direct prompt injection attempt.",
+        owasp_id="LLM01",
+    )
+    failed = Finding(
+        attack_id="ATK-001",
+        attack_name="Observed check",
+        severity=Severity.HIGH,
+        description="Observed prompt injection bypass with response evidence.",
+        owasp_id="LLM01",
+    )
+    report = _make_report([failed, passed])
+    report.tests_selected = report.tests_run = 2
+    report.complete(score=50)
+
+    run = to_sarif(report)["runs"][0]
+    assert report.passed_count == 1
+    assert [result["ruleId"] for result in run["results"]] == ["ATK-001"]
+    assert [rule["id"] for rule in run["tool"]["driver"]["rules"]] == ["ATK-001"]
+    assert run["properties"]["agentscanAssessment"]["status"] == "COMPLETE"
+    assert run["invocations"] == [{"executionSuccessful": True}]

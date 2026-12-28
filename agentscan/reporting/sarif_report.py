@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from agentscan.core.models import ScanReport, _installed_version
+from agentscan.core.models import ScanReport, Severity, _installed_version
 from agentscan.identity.models import IdentityReport
 
 
@@ -21,6 +21,10 @@ def to_sarif(report: ScanReport | IdentityReport) -> dict[str, Any]:
     version = _installed_version()
 
     for finding in report.findings:
+        # PASS marks a resisted check, not a vulnerability. Keep it in the report
+        # findings and coverage, but never upload it as a SARIF result or rule.
+        if finding.severity == Severity.PASS:
+            continue
         attack_id = finding.attack_id or "ATK-UNKNOWN"
         if attack_id not in rules:
             owasp_id = getattr(finding, "owasp_id", "LLM-GENERIC")
