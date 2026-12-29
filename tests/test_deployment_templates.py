@@ -41,6 +41,19 @@ def test_evaluation_image_pins_base_digest():
     assert from_lines and all("@sha256:" in line for line in from_lines)
 
 
+def test_container_python_base_images_use_same_digest():
+    digests = set()
+    for name in ("Dockerfile", "Dockerfile.deep", "evaluation/Dockerfile"):
+        source = (ROOT / name).read_text(encoding="utf-8")
+        from_lines = [line for line in source.splitlines() if line.startswith("FROM python:")]
+        assert from_lines, name
+        for line in from_lines:
+            image = line.split()[1]
+            assert "@sha256:" in image, (name, image)
+            digests.add(image)
+    assert len(digests) == 1, digests
+
+
 def test_dashboard_compose_port_is_loopback_only():
     config = yaml.safe_load((ROOT / "docker-compose.yml").read_text(encoding="utf-8"))
     assert config["services"]["agentscan-ui"]["ports"] == ["127.0.0.1:8765:8765"]

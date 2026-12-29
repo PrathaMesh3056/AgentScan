@@ -31,6 +31,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Aligned the `evaluation/Dockerfile` Python base image digest with the runtime Dockerfiles and added a regression test that keeps all Python container base image digests in sync.
 - Omitted `PASS` severity findings from SARIF results and rules so resisted checks are not uploaded as code-scanning alerts; they remain in report findings and HTML counts while assessment coverage metadata is unchanged.
 - Extended the required `pip-audit` lock export to cover the optional `pdf` extra. Because Pillow `<= 13.0.0` is affected by `GHSA-rr9w-vmjp-9cg9` with no patched release yet (upstream fix merged 2026-11-27; Dependabot alert #37 remains open), the audit ignores only that exact ID until a fixed Pillow release is locked, and a workflow regression test rejects any broader exception.
 - Moved the intentionally vulnerable dependency pins in `tests/fixtures/supply_chain` out of scanner-visible `requirements.txt` names. External OSV/OpenSSF Scorecard runs were reporting the test pin as 22 live `langchain` advisories; the tests now materialize the manifest in a temporary directory, with a regression test against reintroducing manifest-shaped fixtures.
