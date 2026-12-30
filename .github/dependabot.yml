@@ -30,7 +30,9 @@ updates:
           - "*"
 
   - package-ecosystem: "docker"
-    directory: "/"
+    directories:
+      - "/"
+      - "/evaluation"
     schedule:
       interval: "weekly"
       day: "monday"
@@ -42,6 +44,11 @@ updates:
       docker-images:
         patterns:
           - "*"
+        # evaluation/Dockerfile shares the runtime Python base image digest.
+        # Group across directories by dependency so a base-image bump updates
+        # every Dockerfile in one pull request and keeps the digest parity
+        # regression green.
+        group-by: "dependency-name"
     # The images are pinned to the tested Python runtime by digest. Do not
     # propose a new Python major/minor until the CI matrix and lock support it.
     ignore:
