@@ -97,6 +97,21 @@ def test_dependabot_covers_python_actions_docker_and_precommit():
     assert {"uv", "github-actions", "docker", "pre-commit"} <= ecosystems
 
 
+def test_dependabot_docker_updates_cover_every_dockerfile_directory_in_one_group():
+    config = yaml.safe_load((ROOT / ".github/dependabot.yml").read_text(encoding="utf-8"))
+    docker = next(entry for entry in config["updates"] if entry["package-ecosystem"] == "docker")
+    dockerfiles = list(ROOT.glob("Dockerfile*")) + list(ROOT.glob("*/Dockerfile*"))
+    expected_directories = {
+        "/" if path.parent == ROOT else f"/{path.parent.relative_to(ROOT).as_posix()}"
+        for path in dockerfiles
+        if path.is_file()
+    }
+    assert expected_directories == {"/", "/evaluation"}
+    assert "directory" not in docker
+    assert set(docker["directories"]) == expected_directories
+    assert docker["groups"]["docker-images"]["group-by"] == "dependency-name"
+
+
 def test_dependabot_does_not_split_toolchain_and_runtime_upgrades():
     config = yaml.safe_load((ROOT / ".github/dependabot.yml").read_text(encoding="utf-8"))
     updates = {entry["package-ecosystem"]: entry for entry in config["updates"]}

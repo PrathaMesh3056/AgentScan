@@ -40,5 +40,5 @@ Boundary regressions are in `tests/test_containment_security.py`, `tests/test_ui
 
 ## Static analysis and dependency monitoring
 
-CodeQL runs on every pull request and every push to `main` with the security-extended and security-and-quality query packs. Dependabot monitors the Python lockfile and GitHub Actions weekly. OpenSSF Scorecard runs on `main` and on a weekly schedule; findings that require repository-owner settings or hosted fuzzing infrastructure are dismissed with a recorded justification, and code-fixable findings are fixed instead of dismissed.
+CodeQL runs on every pull request and every push to `main` with the security-extended and security-and-quality query packs. Dependabot monitors the Python lockfile, GitHub Actions, Docker base images, and pre-commit hooks weekly. OpenSSF Scorecard runs on `main` and on a weekly schedule; findings that require repository-owner settings or hosted fuzzing infrastructure are dismissed with a recorded justification, and code-fixable findings are fixed instead of dismissed.
 
